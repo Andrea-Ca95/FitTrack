@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -10,29 +9,27 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.FitTrack">
-
+        <activity
+            android:name=".CompleteProfileActivity"
+            android:exported="false" />
         <!-- Activity iniziale (launcher) -->
         <activity
             android:name=".StartActivity"
             android:exported="true">
 
-            <!--apri questa Activity all'avvio -->
+            <!-- apri questa Activity all'avvio -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-
-        <!-- Activity login -->
+        </activity> <!-- Activity login -->
         <activity
             android:name=".LoginActivity"
-            android:exported="true" />
-
-        <!-- Activity registrazione -->
+            android:exported="true" /> <!-- Activity registrazione -->
         <activity
             android:name=".RegisterActivity"
             android:exported="true" />
-
     </application>
 
 </manifest>
