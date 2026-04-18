@@ -1,5 +1,6 @@
 package com.MrGhittu.fittrack;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -9,12 +10,23 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class CompleteProfileActivity extends AppCompatActivity {
 
-    // Campi UI
+    // Componenti UI
     EditText etName;
     RadioGroup radioGroupGoal;
     Button btnSaveProfile;
+
+    // Firebase
+    FirebaseAuth mAuth;
+    FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,13 +38,17 @@ public class CompleteProfileActivity extends AppCompatActivity {
         radioGroupGoal = findViewById(R.id.radioGroupGoal);
         btnSaveProfile = findViewById(R.id.btnSaveProfile);
 
-        // Click bottone salva
+        // Inizializzazione Firebase
+        mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
+
+        // Click sul bottone salva
         btnSaveProfile.setOnClickListener(v -> {
 
-            // Leggo il nome
+            // Lettura nome
             String name = etName.getText().toString().trim();
 
-            // Recupero il RadioButton selezionato
+            // Recupero id del RadioButton selezionato
             int selectedGoalId = radioGroupGoal.getCheckedRadioButtonId();
 
             // Controllo nome vuoto
@@ -47,14 +63,41 @@ public class CompleteProfileActivity extends AppCompatActivity {
                 return;
             }
 
-            // Ricavo il testo del RadioButton selezionato
+            // Recupero utente autenticato
+            FirebaseUser currentUser = mAuth.getCurrentUser();
+
+            // Controllo utente nullo
+            if (currentUser == null) {
+                Toast.makeText(this, "Utente non autenticato", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Recupero testo del RadioButton selezionato
             RadioButton selectedGoal = findViewById(selectedGoalId);
             String goal = selectedGoal.getText().toString();
 
-            // Test temporaneo
-            Toast.makeText(this, "Nome: " + name + " - Obiettivo: " + goal, Toast.LENGTH_LONG).show();
+            // Creo mappa dati profilo
+            Map<String, Object> userProfile = new HashMap<>();
+            userProfile.put("uid", currentUser.getUid());
+            userProfile.put("email", currentUser.getEmail());
+            userProfile.put("name", name);
+            userProfile.put("goal", goal);
 
-            // Qui dopo salveremo i dati su Firestore
+            // Salvataggio su Firestore
+            db.collection("users")
+                    .document(currentUser.getUid())
+                    .set(userProfile)
+                    .addOnSuccessListener(unused -> {
+                        Toast.makeText(this, "Profilo salvato", Toast.LENGTH_SHORT).show();
+
+                        // Per ora torno al login
+                        Intent intent = new Intent(CompleteProfileActivity.this, LoginActivity.class);
+                        startActivity(intent);
+                        finish();
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(this, "Errore salvataggio: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
         });
     }
 }
