@@ -9,6 +9,9 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -24,17 +27,18 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        // Collego i campi grafici
+        // Collegamento componenti UI
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         btnRegister = findViewById(R.id.btnRegister);
 
-        // Inizializzo Firebase
+        // Inizializzazione Firebase Auth
         mAuth = FirebaseAuth.getInstance();
 
-        // Click bottone registrazione
+        // Click sul bottone registrazione
         btnRegister.setOnClickListener(v -> {
 
+            // Lettura valori inseriti
             String email = etEmail.getText().toString().trim();
             String password = etPassword.getText().toString().trim();
 
@@ -44,37 +48,39 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
-            // Creo utente Firebase
+            // Registrazione con Firebase
             mAuth.createUserWithEmailAndPassword(email, password)
                     .addOnCompleteListener(task -> {
 
+                        // Registrazione riuscita
                         if (task.isSuccessful()) {
-                            // Registrazione ok
                             Toast.makeText(this, "Registrazione completata", Toast.LENGTH_SHORT).show();
 
-                            // Vado alla schermata profilo
+                            // Passaggio alla schermata completamento profilo
                             Intent intent = new Intent(RegisterActivity.this, CompleteProfileActivity.class);
                             startActivity(intent);
                             finish();
 
                         } else {
 
-                            // Gestione errore personalizzata
+                            // Recupero eccezione
                             Exception exception = task.getException();
 
-                            if (exception != null) {
+                            // Email già registrata
+                            if (exception instanceof FirebaseAuthUserCollisionException) {
+                                Toast.makeText(this, "Email già in uso", Toast.LENGTH_LONG).show();
 
-                                String message = exception.getMessage();
+                                // Password debole
+                            } else if (exception instanceof FirebaseAuthWeakPasswordException) {
+                                Toast.makeText(this, "Password troppo debole (min 6 caratteri)", Toast.LENGTH_LONG).show();
 
-                                if (message.contains("already in use")) {
-                                    message = "Email già in uso";
-                                } else if (message.contains("badly formatted")) {
-                                    message = "Email non valida";
-                                } else if (message.contains("password")) {
-                                    message = "Password troppo debole (min 6 caratteri)";
-                                }
+                                // Email non valida
+                            } else if (exception instanceof FirebaseAuthInvalidCredentialsException) {
+                                Toast.makeText(this, "Email non valida", Toast.LENGTH_LONG).show();
 
-                                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                                // Errore generico
+                            } else {
+                                Toast.makeText(this, "Registrazione non riuscita", Toast.LENGTH_LONG).show();
                             }
                         }
                     });
