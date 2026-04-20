@@ -88,11 +88,14 @@ public class CompleteProfileActivity extends AppCompatActivity {
                     .document(currentUser.getUid())
                     .set(userProfile)
                     .addOnSuccessListener(unused -> {
+                        // Salvataggio riuscito
                         Toast.makeText(this, "Profilo salvato", Toast.LENGTH_SHORT).show();
 
-                        // Per ora torno al login
-                        Intent intent = new Intent(CompleteProfileActivity.this, LoginActivity.class);
+                        // Apro la schermata principale
+                        Intent intent = new Intent(CompleteProfileActivity.this, MainActivity.class);
                         startActivity(intent);
+
+                        // Chiudo questa Activity
                         finish();
                     })
                     .addOnFailureListener(e -> {

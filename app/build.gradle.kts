@@ -54,4 +54,10 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+
+    // Navigation Fragment
+    implementation("androidx.navigation:navigation-fragment:2.9.7")
+
+// Navigation UI
+    implementation("androidx.navigation:navigation-ui:2.9.7")
 }

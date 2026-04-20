@@ -11,13 +11,34 @@
         android:layout_height="wrap_content"
         android:hint="Email" />
 
-    <!-- Campo password -->
-    <EditText
-        android:id="@+id/etPassword"
+    <!-- Riga password -->
+    <LinearLayout
+        android:id="@+id/layoutPasswordRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Password"
-        android:inputType="textPassword" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <!-- Campo password -->
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Password"
+            android:inputType="textPassword" />
+
+        <!-- Bottone mostra/nascondi password -->
+        <ImageButton
+            android:id="@+id/btnTogglePasswordRegister"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Mostra o nascondi password"
+            android:padding="8dp"
+            android:src="@drawable/ic_visibility_off" />
+    </LinearLayout>
 
     <!-- Bottone registrazione -->
     <Button

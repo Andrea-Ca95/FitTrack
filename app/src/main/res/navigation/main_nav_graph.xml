@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <!-- Fragment Home -->
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.MrGhittu.fittrack.HomeFragment"
+        android:label="Home" />
+
+    <!-- Fragment Workout -->
+    <fragment
+        android:id="@+id/workoutFragment"
+        android:name="com.MrGhittu.fittrack.WorkoutFragment"
+        android:label="Workout" />
+
+    <!-- Fragment Nutrition -->
+    <fragment
+        android:id="@+id/nutritionFragment"
+        android:name="com.MrGhittu.fittrack.NutritionFragment"
+        android:label="Nutrition" />
+
+    <!-- Fragment Profilo -->
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.MrGhittu.fittrack.ProfileFragment"
+        android:label="Profilo" />
+
+</navigation>
