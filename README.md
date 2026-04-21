@@ -1,9 +1,9 @@
 # FitTrack
 
-## Descrizione
-FitTrack è un'app Android per la gestione di allenamento e alimentazione, con personalizzazione in base all'obiettivo dell'utente (cut, bulk, mantenimento).
+FitTrack è un'app Android dedicata alla gestione di allenamento, nutrizione e organizzazione del percorso fitness, con personalizzazione in base all’obiettivo dell’utente: definizione, massa o mantenimento.
 
 ## Funzionalità implementate
+
 - Schermata iniziale animata con accesso a login e registrazione
 - Registrazione utente con Firebase Authentication
 - Login utente con gestione sessione
@@ -12,25 +12,74 @@ FitTrack è un'app Android per la gestione di allenamento e alimentazione, con p
 - Lettura dei dati utente da Firestore
 - MainActivity con Toolbar e Bottom Navigation
 - Navigazione tramite Navigation Component
+- Profilo accessibile da icona nella toolbar
 - Sezioni principali gestite con Fragment:
   - Home
-  - Workout
-  - Nutrition
+  - Allenamento
+  - Alimentazione
   - Profilo
-- Logout dalla sezione profilo
+
+## Sezione Nutrizione
+
+La sezione Nutrizione è stata ampliata con schermate dedicate e contenuti organizzati in modo più utile e coerente con l’obiettivo dell’utente.
+
+### Piano alimentare
+- schermata dedicata
+- suddivisione in:
+  - Colazioni
+  - Pranzi
+  - Spuntini
+  - Cene
+- dettaglio per ogni categoria con proposte alimentari indicative
+- adattamento dei contenuti in base al goal utente
+
+### Consigli nutrizionali
+- schermata dedicata
+- consigli su:
+  - costanza
+  - varietà alimentare
+  - gestione dei pasti
+  - monitoraggio dei progressi
+
+### Macronutrienti
+- schermata dedicata
+- spiegazione semplice di:
+  - proteine
+  - carboidrati
+  - grassi
+- focus e consigli pratici in base a:
+  - Definizione
+  - Massa
+  - Mantenimento
+
+### Lista della spesa
+- schermata dedicata
+- suggerimenti base in base all’obiettivo
+- lista personalizzata con:
+  - aggiunta manuale di elementi
+  - checkbox per segnare gli acquisti
+  - eliminazione con pressione prolungata
+- salvataggio dati utente su Firestore
 
 ## Struttura progetto
-- `StartActivity` → schermata iniziale animata
-- `LoginActivity` → accesso utente
-- `RegisterActivity` → registrazione utente
-- `CompleteProfileActivity` → completamento profilo
-- `MainActivity` → contenitore principale con navigation
-- `HomeFragment` → home con dati utente
-- `WorkoutFragment` → sezione allenamento
-- `NutritionFragment` → sezione alimentazione
-- `ProfileFragment` → sezione profilo e logout
+
+- `StartActivity` - schermata iniziale animata
+- `LoginActivity` - accesso utente
+- `RegisterActivity` - registrazione utente
+- `CompleteProfileActivity` - completamento profilo
+- `MainActivity` - contenitore principale con navigation
+- `HomeFragment` - home con dati utente
+- `WorkoutFragment` - sezione allenamento
+- `NutritionFragment` - sezione alimentazione
+- `ProfileFragment` - sezione profilo e logout
+- `MealPlanFragment` - accesso al piano alimentare
+- `MealCategoryFragment` - dettaglio colazioni, pranzi, spuntini e cene
+- `NutritionTipsFragment` - consigli nutrizionali
+- `MacrosFragment` - sezione macronutrienti
+- `ShoppingListFragment` - lista della spesa
 
 ## Tecnologie utilizzate
+
 - Java
 - XML
 - Android Studio
@@ -42,16 +91,18 @@ FitTrack è un'app Android per la gestione di allenamento e alimentazione, con p
 - GitHub per versionamento
 
 ## Stato attuale del progetto
-La base architetturale dell'app è completata.  
-Sono funzionanti autenticazione, gestione sessione, salvataggio profilo e navigazione principale tra le sezioni.
+
+La base architetturale dell'app è strutturata e funzionante.  
+Sono operative autenticazione, gestione sessione, profilo utente, navigazione principale e una sezione Nutrizione già articolata in più schermate.
 
 ## Prossimi step
-- Gestione del profilo incompleto
-- Implementazione reale della sezione Workout
-- Implementazione reale della sezione Nutrition
-- Aggiunta di ulteriori dati profilo
-- Integrazione di ViewModel e DataBinding
-- Notifiche o funzionalità extra
+
+- Ampliare il profilo utente con ulteriori dati utili
+- Rendere reale la sezione Allenamento
+- Rifinire ulteriormente il piano alimentare
+- Migliorare la grafica generale e la gestione delle stringhe
+- Integrare funzionalità aggiuntive per il percorso fitness
 
 ## Autore
-- Andrea
+
+Andrea
