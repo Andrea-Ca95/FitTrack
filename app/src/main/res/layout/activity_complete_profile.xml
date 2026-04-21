@@ -56,13 +56,13 @@
             android:id="@+id/rbCut"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Cut" />
+            android:text="Definizione" />
 
         <RadioButton
             android:id="@+id/rbBulk"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Bulk" />
+            android:text="Massa" />
 
         <RadioButton
             android:id="@+id/rbMaintain"

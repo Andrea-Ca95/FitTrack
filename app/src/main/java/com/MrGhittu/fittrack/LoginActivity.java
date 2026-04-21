@@ -90,12 +90,8 @@ public class LoginActivity extends AppCompatActivity {
                         if (task.isSuccessful()) {
                             Toast.makeText(this, "Login effettuato", Toast.LENGTH_SHORT).show();
 
-                            // Apro la schermata principale
-                            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                            startActivity(intent);
-
-                            // Chiudo la schermata di login
-                            finish();
+                            // Controllo sessione e completezza profilo
+                            UserFlowManager.routeAuthenticatedUser(LoginActivity.this);
 
                         } else {
 
@@ -121,16 +117,7 @@ public class LoginActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
 
-        // Recupero utente attualmente autenticato
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-
-        // Se l'utente è già loggato, apro direttamente la home
-        if (currentUser != null) {
-            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-            startActivity(intent);
-
-            // Chiudo questa Activity
-            finish();
-        }
+        // Controllo sessione e completezza profilo
+        UserFlowManager.routeAuthenticatedUser(this);
     }
 }

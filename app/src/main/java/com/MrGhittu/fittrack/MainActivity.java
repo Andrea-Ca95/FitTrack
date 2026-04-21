@@ -1,9 +1,16 @@
 package com.MrGhittu.fittrack;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import androidx.core.content.ContextCompat;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
@@ -17,8 +24,14 @@ public class MainActivity extends AppCompatActivity {
     MaterialToolbar toolbarMain;
     BottomNavigationView bottomNavigationView;
 
-    // Configurazione toolbar con navigation
+    // Configurazione navigation
     AppBarConfiguration appBarConfiguration;
+
+    // Controller navigation
+    NavController navController;
+
+    // Flag per evitare loop quando aggiorno la bottom navigation da codice
+    boolean isUpdatingBottomNav = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,38 +56,175 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // Recupero il NavController dal NavHostFragment
-        NavController navController = navHostFragment.getNavController();
+        // Recupero il NavController
+        navController = navHostFragment.getNavController();
 
-        // Definisco le destinazioni principali
+        // Definisco solo le schermate principali
         appBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.homeFragment,
                 R.id.workoutFragment,
-                R.id.nutritionFragment,
-                R.id.profileFragment
+                R.id.nutritionFragment
         ).build();
 
         // Collego toolbar e navigation
         NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
 
-        // Collego bottom navigation e navigation
-        NavigationUI.setupWithNavController(bottomNavigationView, navController);
+        // Gestione manuale click bottom navigation
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+
+            // Se sto aggiornando la bottom nav da codice, non rilancio la navigazione
+            if (isUpdatingBottomNav) {
+                return true;
+            }
+
+            // Recupero la destinazione attuale
+            NavDestination currentDestination = navController.getCurrentDestination();
+
+            // Se sono già nella schermata selezionata, non faccio nulla
+            if (currentDestination != null && currentDestination.getId() == item.getItemId()) {
+                return true;
+            }
+
+            // Navigo verso la schermata selezionata
+            return NavigationUI.onNavDestinationSelected(item, navController);
+        });
+
+        // Ignoro il click sulla stessa voce già selezionata
+        bottomNavigationView.setOnItemReselectedListener(item -> {
+            // Nessuna azione
+        });
+
+        // Aggiorno UI quando cambia schermata
+        navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+
+            // Aggiorno il menu della toolbar
+            invalidateOptionsMenu();
+
+            // Aggiorno la visibilità della bottom navigation
+            updateBottomNavigationVisibility(destination);
+
+            // Aggiorno la selezione corretta della bottom navigation
+            updateBottomNavigationSelection(destination);
+
+            // Imposto la freccia bianca solo nelle schermate secondarie
+            if (destination.getId() == R.id.profileFragment) {
+                toolbarMain.setNavigationIcon(R.drawable.ic_arrow_back_white);
+            } else {
+                toolbarMain.setNavigationIcon(null);
+            }
+        });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+
+        // Carico il menu della toolbar
+        getMenuInflater().inflate(R.menu.top_app_bar_menu, menu);
+
+        // Recupero l'item profilo
+        MenuItem profileItem = menu.findItem(R.id.action_profile);
+
+        // Rendo bianca l'icona profilo
+        if (profileItem != null && profileItem.getIcon() != null) {
+            profileItem.getIcon().setTint(Color.WHITE);
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+
+        // Recupero l'item profilo
+        MenuItem profileItem = menu.findItem(R.id.action_profile);
+
+        // Controllo di sicurezza
+        if (profileItem != null && navController != null) {
+
+            // Recupero la destinazione attuale
+            NavDestination currentDestination = navController.getCurrentDestination();
+
+            // Nascondo l'icona nel profilo
+            if (currentDestination != null && currentDestination.getId() == R.id.profileFragment) {
+                profileItem.setVisible(false);
+            } else {
+                // Mostro l'icona nelle altre schermate
+                profileItem.setVisible(true);
+            }
+        }
+
+        return super.onPrepareOptionsMenu(menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
+        // Gestione click sull'icona profilo
+        if (item.getItemId() == R.id.action_profile) {
+
+            // Recupero la destinazione attuale
+            NavDestination currentDestination = navController.getCurrentDestination();
+
+            // Navigo solo se non sono già nel profilo
+            if (currentDestination != null && currentDestination.getId() != R.id.profileFragment) {
+                navController.navigate(R.id.profileFragment);
+            }
+
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+    // Metodo per aggiornare la selezione della bottom navigation
+    private void updateBottomNavigationSelection(NavDestination destination) {
+
+        // Controllo di sicurezza
+        if (destination == null) {
+            return;
+        }
+
+        // Nel profilo non aggiorno la selezione della bottom navigation
+        if (destination.getId() == R.id.profileFragment) {
+            return;
+        }
+
+        // Aggiorno la selezione solo per le schermate principali
+        if (destination.getId() == R.id.homeFragment
+                || destination.getId() == R.id.workoutFragment
+                || destination.getId() == R.id.nutritionFragment) {
+
+            // Evito che il listener scateni una navigazione inutile
+            isUpdatingBottomNav = true;
+            bottomNavigationView.setSelectedItemId(destination.getId());
+            isUpdatingBottomNav = false;
+        }
+    }
+
+    // Metodo per mostrare o nascondere la bottom navigation
+    private void updateBottomNavigationVisibility(NavDestination destination) {
+
+        // Controllo di sicurezza
+        if (destination == null) {
+            return;
+        }
+
+        // Nascondo la bottom navigation nel profilo
+        if (destination.getId() == R.id.profileFragment) {
+            bottomNavigationView.setVisibility(View.GONE);
+        } else {
+            // Mostro la bottom navigation nelle schermate principali
+            bottomNavigationView.setVisibility(View.VISIBLE);
+        }
     }
 
     @Override
     public boolean onSupportNavigateUp() {
 
-        // Recupero il NavHostFragment dal layout
-        NavHostFragment navHostFragment =
-                (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-
         // Controllo di sicurezza
-        if (navHostFragment == null) {
+        if (navController == null) {
             return super.onSupportNavigateUp();
         }
-
-        // Recupero il NavController
-        NavController navController = navHostFragment.getNavController();
 
         // Gestisco il tasto indietro della toolbar
         return NavigationUI.navigateUp(navController, appBarConfiguration)

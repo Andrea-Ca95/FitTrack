@@ -11,17 +11,17 @@
         android:name="com.MrGhittu.fittrack.HomeFragment"
         android:label="Home" />
 
-    <!-- Fragment Workout -->
+    <!-- Fragment Allenamento -->
     <fragment
         android:id="@+id/workoutFragment"
         android:name="com.MrGhittu.fittrack.WorkoutFragment"
-        android:label="Workout" />
+        android:label="Allenamento" />
 
-    <!-- Fragment Nutrition -->
+    <!-- Fragment Alimentazione -->
     <fragment
         android:id="@+id/nutritionFragment"
         android:name="com.MrGhittu.fittrack.NutritionFragment"
-        android:label="Nutrition" />
+        android:label="Alimentazione" />
 
     <!-- Fragment Profilo -->
     <fragment

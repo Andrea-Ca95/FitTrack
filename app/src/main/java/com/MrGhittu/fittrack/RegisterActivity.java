@@ -89,12 +89,8 @@ public class RegisterActivity extends AppCompatActivity {
                         if (task.isSuccessful()) {
                             Toast.makeText(this, "Registrazione completata", Toast.LENGTH_SHORT).show();
 
-                            // Apro la schermata completamento profilo
-                            Intent intent = new Intent(RegisterActivity.this, CompleteProfileActivity.class);
-                            startActivity(intent);
-
-                            // Chiudo la schermata di registrazione
-                            finish();
+                            // Controllo sessione e completezza profilo
+                            UserFlowManager.routeAuthenticatedUser(RegisterActivity.this);
 
                         } else {
 
@@ -126,16 +122,7 @@ public class RegisterActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
 
-        // Recupero utente attualmente autenticato
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-
-        // Se l'utente è già loggato, apro direttamente la home
-        if (currentUser != null) {
-            Intent intent = new Intent(RegisterActivity.this, MainActivity.class);
-            startActivity(intent);
-
-            // Chiudo questa Activity
-            finish();
-        }
+        // Controllo sessione e completezza profilo
+        UserFlowManager.routeAuthenticatedUser(this);
     }
 }

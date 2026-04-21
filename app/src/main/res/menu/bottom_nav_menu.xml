@@ -12,18 +12,12 @@
     <item
         android:id="@+id/workoutFragment"
         android:icon="@android:drawable/ic_menu_agenda"
-        android:title="Workout" />
+        android:title="Allenamento" />
 
     <!-- Voce Alimentazione -->
     <item
         android:id="@+id/nutritionFragment"
         android:icon="@android:drawable/ic_menu_edit"
-        android:title="Nutrition" />
-
-    <!-- Voce Profilo -->
-    <item
-        android:id="@+id/profileFragment"
-        android:icon="@android:drawable/ic_menu_manage"
-        android:title="Profilo" />
+        android:title="Alimentazione" />
 
 </menu>
