@@ -29,4 +29,34 @@
         android:name="com.MrGhittu.fittrack.ProfileFragment"
         android:label="Profilo" />
 
+    <!-- Fragment piano alimentare -->
+    <fragment
+        android:id="@+id/mealPlanFragment"
+        android:name="com.MrGhittu.fittrack.MealPlanFragment"
+        android:label="Piano alimentare" />
+
+    <!-- Fragment dettaglio categoria piano -->
+    <fragment
+        android:id="@+id/mealCategoryFragment"
+        android:name="com.MrGhittu.fittrack.MealCategoryFragment"
+        android:label="Dettaglio piano" />
+
+    <!-- Fragment consigli nutrizionali -->
+    <fragment
+        android:id="@+id/nutritionTipsFragment"
+        android:name="com.MrGhittu.fittrack.NutritionTipsFragment"
+        android:label="Consigli nutrizionali" />
+
+    <!-- Fragment macronutrienti -->
+    <fragment
+        android:id="@+id/macrosFragment"
+        android:name="com.MrGhittu.fittrack.MacrosFragment"
+        android:label="Macronutrienti" />
+
+    <!-- Fragment lista della spesa -->
+    <fragment
+        android:id="@+id/shoppingListFragment"
+        android:name="com.MrGhittu.fittrack.ShoppingListFragment"
+        android:label="Lista della spesa" />
+
 </navigation>

@@ -106,11 +106,11 @@ public class MainActivity extends AppCompatActivity {
             // Aggiorno la selezione corretta della bottom navigation
             updateBottomNavigationSelection(destination);
 
-            // Imposto la freccia bianca solo nelle schermate secondarie
-            if (destination.getId() == R.id.profileFragment) {
-                toolbarMain.setNavigationIcon(R.drawable.ic_arrow_back_white);
-            } else {
+            // Mostro la freccia bianca in tutte le schermate secondarie
+            if (isTopLevelDestination(destination.getId())) {
                 toolbarMain.setNavigationIcon(null);
+            } else {
+                toolbarMain.setNavigationIcon(R.drawable.ic_arrow_back_white);
             }
         });
     }
@@ -216,6 +216,15 @@ public class MainActivity extends AppCompatActivity {
             // Mostro la bottom navigation nelle schermate principali
             bottomNavigationView.setVisibility(View.VISIBLE);
         }
+    }
+
+    // Metodo per capire se la schermata è principale
+    private boolean isTopLevelDestination(int destinationId) {
+
+        // Le schermate principali non mostrano la freccia
+        return destinationId == R.id.homeFragment
+                || destinationId == R.id.workoutFragment
+                || destinationId == R.id.nutritionFragment;
     }
 
     @Override
