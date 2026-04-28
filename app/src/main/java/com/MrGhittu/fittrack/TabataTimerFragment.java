@@ -1,14 +1,19 @@
 package com.MrGhittu.fittrack;
 
 import android.app.AlertDialog;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.speech.tts.TextToSpeech;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.TextView;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -17,6 +22,7 @@ import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class TabataTimerFragment extends Fragment {
 
@@ -53,6 +59,13 @@ public class TabataTimerFragment extends Fragment {
     private boolean timerRunning = false;
     private CountDownTimer countDownTimer;
 
+    // Audio e voce
+    private TextToSpeech textToSpeech;
+    private boolean isTextToSpeechReady = false;
+    private ToneGenerator toneGenerator;
+    // Handler per riprodurre beep ravvicinati
+    private Handler soundHandler = new Handler(Looper.getMainLooper());
+
     public TabataTimerFragment() {
         // Costruttore vuoto richiesto
     }
@@ -66,6 +79,9 @@ public class TabataTimerFragment extends Fragment {
 
         // Inizializzo componenti grafici
         initViews(view);
+
+        // Inizializzo audio e voce
+        setupAudio();
 
         // Aggiorno i valori iniziali
         updateDisplayedValues();
@@ -97,6 +113,22 @@ public class TabataTimerFragment extends Fragment {
         tvCountdown = view.findViewById(R.id.tvCountdown);
 
         btnStartTimer = view.findViewById(R.id.btnStartTimer);
+    }
+
+    // Inizializzo TextToSpeech e suoni beep
+    private void setupAudio() {
+
+        // Generatore suoni per beep e fine fase
+        toneGenerator = new ToneGenerator(AudioManager.STREAM_ALARM, 90);
+
+        // Voce per annunciare "10 secondi"
+        textToSpeech = new TextToSpeech(requireContext(), status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int result = textToSpeech.setLanguage(Locale.ITALIAN);
+                isTextToSpeechReady = result != TextToSpeech.LANG_MISSING_DATA
+                        && result != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+        });
     }
 
     // Imposto click sui valori
@@ -283,9 +315,20 @@ public class TabataTimerFragment extends Fragment {
         currentSet = 1;
         currentSeries = 1;
 
-        btnStartTimer.setText("Ferma timer");
+        btnStartTimer.setText("FERMA TIMER");
 
-        startWorkPhase();
+        // Prima dell'allenamento parte una preparazione di 10 secondi
+        startPreparationPhase();
+    }
+
+    // Fase preparazione iniziale
+    private void startPreparationPhase() {
+        tvTimerStatus.setText("Preparazione");
+
+        startCountdown(10, () -> {
+            speakMessage("Iniziamo");
+            startWorkPhase();
+        });
     }
 
     // Fase lavoro
@@ -294,7 +337,8 @@ public class TabataTimerFragment extends Fragment {
                 + " - Serie " + currentSeries + "/" + seriesCount
                 + " - Lavoro");
 
-        startCountdown(workSeconds, this::afterWorkPhase);
+        // Il terzo parametro abilita il doppio beep a metà lavoro
+        startCountdown(workSeconds, this::afterWorkPhase, true);
     }
 
     // Fine fase lavoro
@@ -328,6 +372,9 @@ public class TabataTimerFragment extends Fragment {
     private void startSetRestPhase() {
         tvTimerStatus.setText("Recupero tra set");
 
+        // Avviso vocale per pausa tra set
+        speakMessage("Pausa set");
+
         startCountdown(setRestSeconds, () -> {
             currentSet++;
             currentSeries = 1;
@@ -335,31 +382,122 @@ public class TabataTimerFragment extends Fragment {
         });
     }
 
-    // Countdown generico
+    // Countdown standard senza beep di metà lavoro
     private void startCountdown(int seconds, Runnable onFinishAction) {
+        startCountdown(seconds, onFinishAction, false);
+    }
+
+    // Countdown generico con voce, beep finali e doppio beep a metà lavoro
+    private void startCountdown(int seconds, Runnable onFinishAction, boolean enableHalfWorkBeep) {
         if (seconds <= 0) {
+            playEndSound();
             onFinishAction.run();
             return;
         }
 
         tvCountdown.setText(formatTime(seconds));
 
+        // Annuncio iniziale se la fase dura esattamente 10 secondi
+        if (seconds == 10) {
+            speakTenSeconds();
+        }
+
+        // Flag per evitare più doppi beep nella stessa fase lavoro
+        final boolean[] halfWorkBeepPlayed = {false};
+
         countDownTimer = new CountDownTimer(seconds * 1000L, 1000L) {
 
             @Override
             public void onTick(long millisUntilFinished) {
-                int secondsLeft = (int) (millisUntilFinished / 1000L);
+
+                int secondsLeft = (int) Math.ceil(millisUntilFinished / 1000.0);
+                int secondsElapsed = seconds - secondsLeft;
+
                 tvCountdown.setText(formatTime(secondsLeft));
+
+                // Voce quando mancano 10 secondi
+                if (secondsLeft == 10) {
+                    speakTenSeconds();
+                }
+
+                // Doppio beep quando passa metà del tempo di lavoro
+                if (enableHalfWorkBeep
+                        && !halfWorkBeepPlayed[0]
+                        && secondsElapsed >= seconds / 2) {
+
+                    playDoubleBeep();
+                    halfWorkBeepPlayed[0] = true;
+                }
+
+                // Beep singolo a 3, 2 e 1 secondi
+                if (secondsLeft == 3 || secondsLeft == 2 || secondsLeft == 1) {
+                    playCountdownBeep();
+                }
             }
 
             @Override
             public void onFinish() {
                 tvCountdown.setText("00:00");
+
+                // Suono diverso quando la fase arriva a zero
+                playEndSound();
+
                 onFinishAction.run();
             }
         };
 
         countDownTimer.start();
+    }
+
+    // Voce "10 secondi"
+    private void speakTenSeconds() {
+        if (textToSpeech != null && isTextToSpeechReady) {
+            textToSpeech.speak(
+                    "10 secondi",
+                    TextToSpeech.QUEUE_FLUSH,
+                    null,
+                    "ten_seconds_warning"
+            );
+        }
+    }
+
+    // Voce generica per messaggi del timer
+    private void speakMessage(String message) {
+        if (textToSpeech != null && isTextToSpeechReady) {
+            textToSpeech.speak(
+                    message,
+                    TextToSpeech.QUEUE_FLUSH,
+                    null,
+                    "timer_voice_message"
+            );
+        }
+    }
+
+    // Doppio beep per metà fase lavoro
+    private void playDoubleBeep() {
+        if (toneGenerator != null) {
+            toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, 140);
+
+            soundHandler.postDelayed(() -> {
+                if (toneGenerator != null) {
+                    toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, 140);
+                }
+            }, 220);
+        }
+    }
+
+    // Beep per 3, 2, 1
+    private void playCountdownBeep() {
+        if (toneGenerator != null) {
+            toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, 160);
+        }
+    }
+
+    // Suono diverso a zero
+    private void playEndSound() {
+        if (toneGenerator != null) {
+            toneGenerator.startTone(ToneGenerator.TONE_PROP_ACK, 300);
+        }
     }
 
     // Stop timer manuale
@@ -369,7 +507,7 @@ public class TabataTimerFragment extends Fragment {
         }
 
         timerRunning = false;
-        btnStartTimer.setText("Avvia il timer");
+        btnStartTimer.setText("AVVIA IL TIMER");
         tvTimerStatus.setText("Timer fermato");
         tvCountdown.setText("00:00");
     }
@@ -377,9 +515,12 @@ public class TabataTimerFragment extends Fragment {
     // Fine timer
     private void finishTimer() {
         timerRunning = false;
-        btnStartTimer.setText("Avvia il timer");
+        btnStartTimer.setText("AVVIA IL TIMER");
         tvTimerStatus.setText("Allenamento completato");
         tvCountdown.setText("00:00");
+
+        // Avviso vocale finale
+        speakMessage("Ben fatto");
     }
 
     // Calcolo tempo totale
@@ -395,7 +536,7 @@ public class TabataTimerFragment extends Fragment {
         int minutes = totalSeconds / 60;
         int seconds = totalSeconds % 60;
 
-        return String.format("%02d:%02d", minutes, seconds);
+        return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
     }
 
     // Formato per rotella
@@ -421,10 +562,10 @@ public class TabataTimerFragment extends Fragment {
         int seconds = totalSeconds % 60;
 
         if (hours > 0) {
-            return String.format("%d:%02d:%02d", hours, minutes, seconds);
+            return String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds);
         }
 
-        return String.format("%02d:%02d", minutes, seconds);
+        return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
     }
 
     @Override
@@ -433,6 +574,19 @@ public class TabataTimerFragment extends Fragment {
 
         if (countDownTimer != null) {
             countDownTimer.cancel();
+        }
+
+        soundHandler.removeCallbacksAndMessages(null);
+
+        if (toneGenerator != null) {
+            toneGenerator.release();
+            toneGenerator = null;
+        }
+
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+            textToSpeech = null;
         }
     }
 

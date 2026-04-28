@@ -4,6 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#000000"
     android:fillViewport="true">
 
     <!-- Contenitore principale -->
@@ -11,7 +12,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingStart="28dp"
+        android:paddingTop="28dp"
+        android:paddingEnd="28dp"
+        android:paddingBottom="32dp">
 
         <!-- Titolo principale -->
         <TextView
@@ -20,7 +24,8 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="TABATA"
-            android:textSize="36sp"
+            android:textColor="#FFFFFF"
+            android:textSize="42sp"
             android:textStyle="bold" />
 
         <!-- Sottotitolo -->
@@ -28,36 +33,51 @@
             android:id="@+id/tvTabataSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="Imposta il timer Tabata"
-            android:textSize="20sp" />
+            android:textColor="#FFFFFF"
+            android:textSize="24sp" />
 
         <!-- Serie -->
         <LinearLayout
             android:id="@+id/layoutSeriesPicker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="38dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvSeriesValue"
+            <!-- Box valore serie -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="120dp"
-                android:layout_height="80dp"
-                android:gravity="center"
-                android:text="12"
-                android:textSize="32sp"
-                android:textStyle="bold" />
+                android:layout_height="92dp"
+                app:cardBackgroundColor="#000000"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#1FC896"
+                app:strokeWidth="1.5dp">
 
+                <TextView
+                    android:id="@+id/tvSeriesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="12"
+                    android:textColor="#FFFFFF"
+                    android:textSize="36sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Etichetta serie -->
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
+                android:layout_marginStart="28dp"
                 android:layout_weight="1"
                 android:text="Serie"
-                android:textSize="30sp"
+                android:textColor="#FFFFFF"
+                android:textSize="36sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -66,26 +86,40 @@
             android:id="@+id/layoutWorkPicker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="22dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvWorkValue"
-                android:layout_width="120dp"
-                android:layout_height="80dp"
-                android:gravity="center"
-                android:text="00:20"
-                android:textSize="30sp"
-                android:textStyle="bold" />
+            <!-- Box valore lavoro -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="140dp"
+                android:layout_height="92dp"
+                app:cardBackgroundColor="#000000"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#1FC896"
+                app:strokeWidth="1.5dp">
 
+                <TextView
+                    android:id="@+id/tvWorkValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="00:20"
+                    android:textColor="#FFFFFF"
+                    android:textSize="34sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Etichetta lavoro -->
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
+                android:layout_marginStart="28dp"
                 android:layout_weight="1"
                 android:text="Lavoro"
-                android:textSize="30sp"
+                android:textColor="#FFFFFF"
+                android:textSize="36sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -94,43 +128,63 @@
             android:id="@+id/layoutRestPicker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="22dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvRestValue"
-                android:layout_width="120dp"
-                android:layout_height="80dp"
-                android:gravity="center"
-                android:text="00:25"
-                android:textSize="30sp"
-                android:textStyle="bold" />
+            <!-- Box valore riposo -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="140dp"
+                android:layout_height="92dp"
+                app:cardBackgroundColor="#000000"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#1FC896"
+                app:strokeWidth="1.5dp">
 
+                <TextView
+                    android:id="@+id/tvRestValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="00:25"
+                    android:textColor="#FFFFFF"
+                    android:textSize="34sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Etichetta riposo -->
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
+                android:layout_marginStart="28dp"
                 android:layout_weight="1"
                 android:text="Riposo"
-                android:textSize="30sp"
+                android:textColor="#FFFFFF"
+                android:textSize="36sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Set e riposo tra set -->
+        <!-- Riquadro set e recupero -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardSetOptions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="3dp">
+            android:layout_marginTop="52dp"
+            app:cardBackgroundColor="#000000"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#777777"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingStart="28dp"
+                android:paddingTop="26dp"
+                android:paddingEnd="28dp"
+                android:paddingBottom="26dp">
 
                 <!-- Set -->
                 <LinearLayout
@@ -140,22 +194,36 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tvSetValue"
-                        android:layout_width="120dp"
-                        android:layout_height="72dp"
-                        android:gravity="center"
-                        android:text="4"
-                        android:textSize="30sp"
-                        android:textStyle="bold" />
+                    <!-- Box valore set -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="110dp"
+                        android:layout_height="86dp"
+                        app:cardBackgroundColor="#000000"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#1FC896"
+                        app:strokeWidth="1.5dp">
 
+                        <TextView
+                            android:id="@+id/tvSetValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="4"
+                            android:textColor="#FFFFFF"
+                            android:textSize="36sp"
+                            android:textStyle="bold" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Etichetta set -->
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="24dp"
+                        android:layout_marginStart="28dp"
                         android:layout_weight="1"
                         android:text="Set"
-                        android:textSize="28sp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="36sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -164,26 +232,40 @@
                     android:id="@+id/layoutSetRestPicker"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="28dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tvSetRestValue"
-                        android:layout_width="120dp"
-                        android:layout_height="72dp"
-                        android:gravity="center"
-                        android:text="01:00"
-                        android:textSize="30sp"
-                        android:textStyle="bold" />
+                    <!-- Box valore riposo tra set -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="110dp"
+                        android:layout_height="86dp"
+                        app:cardBackgroundColor="#000000"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#1FC896"
+                        app:strokeWidth="1.5dp">
 
+                        <TextView
+                            android:id="@+id/tvSetRestValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="01:00"
+                            android:textColor="#FFFFFF"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Etichetta riposo tra set -->
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="24dp"
+                        android:layout_marginStart="28dp"
                         android:layout_weight="1"
                         android:text="Riposo tra set"
-                        android:textSize="24sp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="28sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
@@ -194,9 +276,10 @@
             android:id="@+id/tvTotalTime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="24dp"
             android:gravity="center"
             android:text="Tempo totale: 37:20"
+            android:textColor="#DADADA"
             android:textSize="16sp" />
 
         <!-- Stato timer -->
@@ -204,10 +287,11 @@
             android:id="@+id/tvTimerStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="26dp"
             android:gravity="center"
             android:text="Timer pronto"
-            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <!-- Countdown -->
@@ -215,20 +299,25 @@
             android:id="@+id/tvCountdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="00:00"
-            android:textSize="42sp"
+            android:textColor="#FFFFFF"
+            android:textSize="48sp"
             android:textStyle="bold" />
 
         <!-- Bottone avvio timer -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnStartTimer"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="64dp"
             android:layout_marginTop="24dp"
-            android:text="Avvia il timer"
-            app:cornerRadius="30dp" />
+            android:text="AVVIA IL TIMER"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            app:backgroundTint="#1FC896"
+            app:cornerRadius="34dp" />
 
     </LinearLayout>
 </ScrollView>
