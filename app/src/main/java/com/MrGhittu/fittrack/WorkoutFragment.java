@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.ImageButton;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -30,6 +31,9 @@ public class WorkoutFragment extends Fragment {
     // Card storico allenamenti
     MaterialCardView cardWorkoutStats;
 
+    // Icona calendario
+    ImageButton btnTrainingCalendar;
+
     // Testi schermata
     TextView tvWorkoutSubtitle;
 
@@ -54,7 +58,7 @@ public class WorkoutFragment extends Fragment {
     String currentGoal = "";
 
     public WorkoutFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override
@@ -79,9 +83,17 @@ public class WorkoutFragment extends Fragment {
         // Collego la card storico allenamenti
         cardWorkoutStats = view.findViewById(R.id.cardWorkoutStats);
 
+        // Collego icona calendario
+        btnTrainingCalendar = view.findViewById(R.id.btnTrainingCalendar);
+
         // Apro la schermata completa dello storico
         cardWorkoutStats.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.completedWorkoutsFragment)
+        );
+
+        // Apro il calendario allenamenti
+        btnTrainingCalendar.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.trainingCalendarFragment)
         );
 
         // Collego i testi card 1

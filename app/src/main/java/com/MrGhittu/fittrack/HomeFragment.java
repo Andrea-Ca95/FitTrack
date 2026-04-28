@@ -24,7 +24,7 @@ public class HomeFragment extends Fragment {
     FirebaseFirestore db;
 
     public HomeFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

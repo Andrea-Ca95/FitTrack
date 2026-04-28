@@ -45,7 +45,7 @@ public class ShoppingListFragment extends Fragment {
     String currentGoal = "";
 
     public ShoppingListFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

@@ -26,7 +26,7 @@ public class NutritionTipsFragment extends Fragment {
     String currentGoal = "";
 
     public NutritionTipsFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

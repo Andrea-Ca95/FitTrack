@@ -222,20 +222,17 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Metodo per mostrare o nascondere la bottom navigation
+    // Mostro la bottom navigation solo nelle schermate principali
     private void updateBottomNavigationVisibility(NavDestination destination) {
 
-        // Controllo di sicurezza
         if (destination == null) {
             return;
         }
 
-        // Nascondo la bottom navigation nelle schermate secondarie principali
-        if (destination.getId() == R.id.profileFragment
-                || destination.getId() == R.id.tabataTimerFragment) {
-            bottomNavigationView.setVisibility(View.GONE);
-        } else {
+        if (isTopLevelDestination(destination.getId())) {
             bottomNavigationView.setVisibility(View.VISIBLE);
+        } else {
+            bottomNavigationView.setVisibility(View.GONE);
         }
     }
 

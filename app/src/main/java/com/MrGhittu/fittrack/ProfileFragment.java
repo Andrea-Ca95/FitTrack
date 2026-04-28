@@ -26,7 +26,7 @@ public class ProfileFragment extends Fragment {
     FirebaseFirestore db;
 
     public ProfileFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

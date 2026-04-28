@@ -31,7 +31,7 @@ public class MealPlanFragment extends Fragment {
     String currentGoal = "";
 
     public MealPlanFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

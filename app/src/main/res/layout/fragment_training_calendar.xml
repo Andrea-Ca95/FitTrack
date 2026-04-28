@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <!-- Contenitore principale -->
+    <LinearLayout
+        android:id="@+id/layoutTrainingCalendarRoot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Titolo schermata -->
+        <TextView
+            android:id="@+id/tvTrainingCalendarTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Calendario allenamenti"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <!-- Sottotitolo -->
+        <TextView
+            android:id="@+id/tvTrainingCalendarSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Tocca un giorno vuoto per aggiungere un’attività manuale. Tocca una X blu per rimuoverla."
+            android:textSize="15sp" />
+
+        <!-- Legenda -->
+        <TextView
+            android:id="@+id/tvTrainingCalendarLegend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="X verde = allenamento app\nX blu = attività manuale"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- Navigazione mese -->
+        <LinearLayout
+            android:id="@+id/layoutMonthNavigation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Mese precedente -->
+            <Button
+                android:id="@+id/btnPreviousMonth"
+                android:layout_width="52dp"
+                android:layout_height="wrap_content"
+                android:text="‹" />
+
+            <!-- Titolo mese -->
+            <TextView
+                android:id="@+id/tvCurrentMonth"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Mese"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Mese successivo -->
+            <Button
+                android:id="@+id/btnNextMonth"
+                android:layout_width="52dp"
+                android:layout_height="wrap_content"
+                android:text="›" />
+        </LinearLayout>
+
+        <!-- Griglia calendario -->
+        <LinearLayout
+            android:id="@+id/layoutCalendarGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+</ScrollView>

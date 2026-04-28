@@ -30,7 +30,7 @@ public class MacrosFragment extends Fragment {
     String currentGoal = "";
 
     public MacrosFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

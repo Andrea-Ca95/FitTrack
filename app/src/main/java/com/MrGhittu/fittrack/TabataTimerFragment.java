@@ -83,7 +83,7 @@ public class TabataTimerFragment extends Fragment {
     private String workoutName = "";
 
     public TabataTimerFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

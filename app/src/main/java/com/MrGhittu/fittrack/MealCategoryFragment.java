@@ -20,7 +20,7 @@ public class MealCategoryFragment extends Fragment {
     String goal = "";
 
     public MealCategoryFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

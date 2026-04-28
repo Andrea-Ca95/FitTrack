@@ -28,7 +28,7 @@ public class NutritionFragment extends Fragment {
     FirebaseFirestore db;
 
     public NutritionFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override

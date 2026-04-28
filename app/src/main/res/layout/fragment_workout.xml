@@ -37,6 +37,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
+            android:clickable="true"
+            android:focusable="true"
             app:cardCornerRadius="16dp"
             app:cardElevation="4dp">
 
@@ -46,13 +48,33 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- Titolo card -->
-                <TextView
-                    android:layout_width="wrap_content"
+                <!-- Riga titolo e calendario -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Storico allenamenti"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Titolo card -->
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Storico allenamenti"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <!-- Icona calendario -->
+                    <ImageButton
+                        android:id="@+id/btnTrainingCalendar"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@android:color/transparent"
+                        android:contentDescription="Calendario allenamenti"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_calendar_black"
+                        android:tint="@android:color/white" />
+                </LinearLayout>
 
                 <!-- Ultimo allenamento -->
                 <TextView

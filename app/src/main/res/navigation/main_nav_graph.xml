@@ -77,4 +77,10 @@
         android:name="com.MrGhittu.fittrack.CompletedWorkoutsFragment"
         android:label="Storico allenamenti" />
 
+    <!-- Fragment calendario allenamenti -->
+    <fragment
+        android:id="@+id/trainingCalendarFragment"
+        android:name="com.MrGhittu.fittrack.TrainingCalendarFragment"
+        android:label="Calendario allenamenti" />
+
 </navigation>

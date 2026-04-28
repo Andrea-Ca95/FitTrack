@@ -72,7 +72,7 @@ public class WorkoutDetailFragment extends Fragment {
     private FirebaseFirestore db;
 
     public WorkoutDetailFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override
