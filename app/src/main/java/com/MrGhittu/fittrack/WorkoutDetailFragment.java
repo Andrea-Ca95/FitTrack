@@ -8,6 +8,19 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.WriteBatch;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -54,6 +67,10 @@ public class WorkoutDetailFragment extends Fragment {
     private String exercise2Variants = "";
     private String exercise3Variants = "";
 
+    // Firebase
+    private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
+
     public WorkoutDetailFragment() {
         // Costruttore vuoto richiesto
     }
@@ -67,6 +84,9 @@ public class WorkoutDetailFragment extends Fragment {
 
         // Inizializzo i componenti grafici
         initViews(view);
+
+        // Inizializzo Firebase
+        setupFirebase();
 
         // Leggo i dati ricevuti dal fragment precedente
         readArguments();
@@ -84,6 +104,12 @@ public class WorkoutDetailFragment extends Fragment {
         setupClicks();
 
         return view;
+    }
+
+    // Inizializzo Firebase Auth e Firestore
+    private void setupFirebase() {
+        mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
     }
 
     // Collego i componenti XML al codice Java
@@ -318,9 +344,8 @@ public class WorkoutDetailFragment extends Fragment {
                 androidx.navigation.Navigation.findNavController(v).navigate(R.id.tabataTimerFragment)
         );
 
-        btnHistory.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Storico da completare", Toast.LENGTH_SHORT).show()
-        );
+        // Mostro lo storico dei pesi degli esercizi dell'allenamento
+        btnHistory.setOnClickListener(v -> showWeightHistoryDialog());
     }
 
     // Mostro popup con varianti esercizio
@@ -330,5 +355,293 @@ public class WorkoutDetailFragment extends Fragment {
                 .setMessage(message)
                 .setPositiveButton("Chiudi", null)
                 .show();
+    }
+
+    // Leggo e mostro lo storico pesi degli esercizi
+    private void showWeightHistoryDialog() {
+
+        // Recupero utente autenticato
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        // Controllo utente nullo
+        if (currentUser == null) {
+            Toast.makeText(requireContext(), "Utente non autenticato", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Nomi esercizi del workout corrente
+        String[] exerciseNames = {
+                exercise1Name,
+                exercise2Name,
+                exercise3Name
+        };
+
+        // Valori iniziali se Firestore non ha ancora dati
+        String[] weights = {
+                getDefaultWeightText(exercise1Name),
+                getDefaultWeightText(exercise2Name),
+                getDefaultWeightText(exercise3Name)
+        };
+
+        // Contatore richieste completate
+        int[] completedRequests = {0};
+
+        // Leggo i 3 documenti da Firestore
+        for (int i = 0; i < exerciseNames.length; i++) {
+
+            int index = i;
+
+            db.collection("users")
+                    .document(currentUser.getUid())
+                    .collection("weight_history")
+                    .document(createWeightHistoryId(exerciseNames[index]))
+                    .get()
+                    .addOnSuccessListener(documentSnapshot -> {
+
+                        // Recupero peso salvato
+                        String savedWeight = documentSnapshot.getString("lastWeight");
+
+                        // Uso il valore salvato solo se valido
+                        if (savedWeight != null && !savedWeight.trim().isEmpty()) {
+                            weights[index] = savedWeight;
+                        }
+
+                        // Controllo se tutte le letture sono finite
+                        completedRequests[0]++;
+                        if (completedRequests[0] == exerciseNames.length) {
+                            showWeightHistoryResultDialog(currentUser, weights);
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+
+                        // Anche in caso di errore continuo con i valori di default
+                        completedRequests[0]++;
+                        if (completedRequests[0] == exerciseNames.length) {
+                            showWeightHistoryResultDialog(currentUser, weights);
+                        }
+                    });
+        }
+    }
+
+    // Mostro dialog con storico pesi letto da Firestore
+    private void showWeightHistoryResultDialog(FirebaseUser currentUser, String[] weights) {
+
+        // Creo messaggio storico
+        String historyMessage =
+                exercise1Name + "\n" +
+                        "Ultimo peso: " + weights[0] + "\n\n" +
+
+                        exercise2Name + "\n" +
+                        "Ultimo peso: " + weights[1] + "\n\n" +
+
+                        exercise3Name + "\n" +
+                        "Ultimo peso: " + weights[2];
+
+        // Mostro dialog storico
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Storico dei pesi")
+                .setMessage(historyMessage)
+                .setPositiveButton("Chiudi", null)
+                .setNegativeButton("Aggiorna", (dialog, which) -> {
+                    showUpdateWeightsDialog(currentUser, weights);
+                })
+                .show();
+    }
+
+    // Mostro dialog per aggiornare i pesi
+    private void showUpdateWeightsDialog(FirebaseUser currentUser, String[] currentWeights) {
+
+        // Contenitore verticale del dialog
+        LinearLayout container = new LinearLayout(requireContext());
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(20), dp(10), dp(20), dp(4));
+
+        // Input esercizio 1
+        EditText etWeight1 = createWeightEditText(currentWeights[0]);
+        addWeightInputBlock(container, exercise1Name, etWeight1);
+
+        // Input esercizio 2
+        EditText etWeight2 = createWeightEditText(currentWeights[1]);
+        addWeightInputBlock(container, exercise2Name, etWeight2);
+
+        // Input esercizio 3
+        EditText etWeight3 = createWeightEditText(currentWeights[2]);
+        addWeightInputBlock(container, exercise3Name, etWeight3);
+
+        // Dialog aggiornamento
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Aggiorna pesi")
+                .setView(container)
+                .setPositiveButton("Salva", (dialog, which) -> {
+
+                    // Salvo i nuovi pesi su Firestore
+                    saveWeightsHistory(
+                            currentUser,
+                            etWeight1.getText().toString(),
+                            etWeight2.getText().toString(),
+                            etWeight3.getText().toString()
+                    );
+                })
+                .setNegativeButton("Annulla", null)
+                .show();
+    }
+
+    // Creo campo input peso
+    private EditText createWeightEditText(String currentValue) {
+
+        EditText editText = new EditText(requireContext());
+        editText.setText(currentValue);
+        editText.setHint("Es. corpo libero, 10 kg, 2 manubri da 8 kg");
+        editText.setSingleLine(true);
+        editText.setInputType(InputType.TYPE_CLASS_TEXT);
+
+        return editText;
+    }
+
+    // Aggiungo label e input al dialog
+    private void addWeightInputBlock(LinearLayout container, String exerciseName, EditText editText) {
+
+        // Label esercizio
+        TextView label = new TextView(requireContext());
+        label.setText(exerciseName);
+        label.setTextSize(16);
+        label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
+
+        // Margini label
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        labelParams.setMargins(0, dp(12), 0, dp(4));
+
+        container.addView(label, labelParams);
+
+        // Margini input
+        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+
+        container.addView(editText, inputParams);
+    }
+
+    // Salvo i pesi su Firestore con batch
+    private void saveWeightsHistory(FirebaseUser currentUser,
+                                    String weight1,
+                                    String weight2,
+                                    String weight3) {
+
+        // Normalizzo i valori inseriti
+        String finalWeight1 = normalizeWeightText(weight1, exercise1Name);
+        String finalWeight2 = normalizeWeightText(weight2, exercise2Name);
+        String finalWeight3 = normalizeWeightText(weight3, exercise3Name);
+
+        // Creo batch Firestore
+        WriteBatch batch = db.batch();
+
+        // Aggiungo i 3 salvataggi al batch
+        addWeightToBatch(batch, currentUser, exercise1Name, finalWeight1);
+        addWeightToBatch(batch, currentUser, exercise2Name, finalWeight2);
+        addWeightToBatch(batch, currentUser, exercise3Name, finalWeight3);
+
+        // Eseguo il salvataggio
+        batch.commit()
+                .addOnSuccessListener(unused -> {
+                    Toast.makeText(requireContext(), "Storico pesi aggiornato", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(requireContext(), "Errore salvataggio pesi", Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    // Aggiungo un singolo esercizio al batch Firestore
+    private void addWeightToBatch(WriteBatch batch,
+                                  FirebaseUser currentUser,
+                                  String exerciseName,
+                                  String weight) {
+
+        // Riferimento documento storico peso
+        DocumentReference documentReference = db.collection("users")
+                .document(currentUser.getUid())
+                .collection("weight_history")
+                .document(createWeightHistoryId(exerciseName));
+
+        // Dati da salvare
+        Map<String, Object> data = new HashMap<>();
+        data.put("workoutName", workoutName);
+        data.put("exerciseName", exerciseName);
+        data.put("lastWeight", weight);
+        data.put("timestamp", System.currentTimeMillis());
+
+        // Salvataggio nel batch
+        batch.set(documentReference, data);
+    }
+
+    // Creo id documento sicuro per Firestore
+    private String createWeightHistoryId(String exerciseName) {
+
+        // Base id con workout ed esercizio
+        String baseId = workoutName + "_" + exerciseName;
+
+        // Fallback se il nome è vuoto
+        if (baseId.trim().isEmpty()) {
+            baseId = "generic_workout_exercise";
+        }
+
+        // Normalizzo caratteri speciali
+        return baseId
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_");
+    }
+
+    // Normalizzo testo peso
+    private String normalizeWeightText(String weightText, String exerciseName) {
+
+        // Se il campo è vuoto, uso valore di default
+        if (weightText == null || weightText.trim().isEmpty()) {
+            return getDefaultWeightText(exerciseName);
+        }
+
+        return weightText.trim();
+    }
+
+    // Valore default se non esiste storico
+    private String getDefaultWeightText(String exerciseName) {
+
+        // Controllo valore nullo
+        if (exerciseName == null) {
+            return "non registrato";
+        }
+
+        // Normalizzo nome esercizio
+        String normalizedName = exerciseName.toLowerCase(Locale.ROOT);
+
+        // Esercizi principalmente a corpo libero
+        if (normalizedName.contains("push")
+                || normalizedName.contains("dip")
+                || normalizedName.contains("addominali")
+                || normalizedName.contains("crunch")
+                || normalizedName.contains("plank")
+                || normalizedName.contains("jumping")
+                || normalizedName.contains("mountain")
+                || normalizedName.contains("squat")
+                || normalizedName.contains("affondi")
+                || normalizedName.contains("dead bug")
+                || normalizedName.contains("bird dog")) {
+            return "corpo libero";
+        }
+
+        // Esercizi con elastico
+        if (normalizedName.contains("elastico")) {
+            return "elastico";
+        }
+
+        // Fallback generale
+        return "non registrato";
+    }
+
+    // Conversione dp in pixel
+    private int dp(int value) {
+        return (int) (value * requireContext().getResources().getDisplayMetrics().density);
     }
 }
