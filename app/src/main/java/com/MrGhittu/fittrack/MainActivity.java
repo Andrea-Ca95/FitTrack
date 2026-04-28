@@ -137,12 +137,19 @@ public class MainActivity extends AppCompatActivity {
 
         // Recupero l'item profilo
         MenuItem profileItem = menu.findItem(R.id.action_profile);
+        // Recupero l'item timer
+        MenuItem timerItem = menu.findItem(R.id.action_timer);
 
         // Controllo di sicurezza
         if (profileItem != null && navController != null) {
 
             // Recupero la destinazione attuale
             NavDestination currentDestination = navController.getCurrentDestination();
+
+            // Nascondo l'icona timer se sono già nel timer
+            if (timerItem != null && currentDestination != null) {
+                timerItem.setVisible(currentDestination.getId() != R.id.tabataTimerFragment);
+            }
 
             // Nascondo l'icona nel profilo
             if (currentDestination != null && currentDestination.getId() == R.id.profileFragment) {
@@ -158,6 +165,20 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
+        // Gestione click sull'icona timer
+        if (item.getItemId() == R.id.action_timer) {
+
+            // Recupero la destinazione attuale
+            NavDestination currentDestination = navController.getCurrentDestination();
+
+            // Apro il timer solo se non sono già nel timer
+            if (currentDestination != null && currentDestination.getId() != R.id.tabataTimerFragment) {
+                navController.navigate(R.id.tabataTimerFragment);
+            }
+
+            return true;
+        }
 
         // Gestione click sull'icona profilo
         if (item.getItemId() == R.id.action_profile) {
@@ -209,11 +230,11 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // Nascondo la bottom navigation nel profilo
-        if (destination.getId() == R.id.profileFragment) {
+        // Nascondo la bottom navigation nelle schermate secondarie principali
+        if (destination.getId() == R.id.profileFragment
+                || destination.getId() == R.id.tabataTimerFragment) {
             bottomNavigationView.setVisibility(View.GONE);
         } else {
-            // Mostro la bottom navigation nelle schermate principali
             bottomNavigationView.setVisibility(View.VISIBLE);
         }
     }

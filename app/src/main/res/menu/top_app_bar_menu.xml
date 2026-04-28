@@ -3,10 +3,18 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- Icona cronometro -->
+    <item
+        android:id="@+id/action_timer"
+        android:icon="@drawable/ic_stopwatch_white"
+        android:title="Timer"
+        app:showAsAction="always" />
+
     <!-- Icona profilo -->
     <item
         android:id="@+id/action_profile"
         android:icon="@android:drawable/ic_menu_myplaces"
         android:title="Profilo"
         app:showAsAction="always" />
+
 </menu>

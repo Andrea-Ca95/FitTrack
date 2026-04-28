@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <!-- Contenitore principale -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Titolo schermata -->
+        <TextView
+            android:id="@+id/tvWorkoutDetailTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Allenamento a 3 esercizi"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <!-- Sottotitolo workout selezionato -->
+        <TextView
+            android:id="@+id/tvWorkoutDetailSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Dettaglio workout"
+            android:textSize="16sp" />
+
+        <!-- Card unica Tabata -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardTabataSystem"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="4dp">
+
+            <!-- Contenuto card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <!-- Titolo sistema -->
+                <TextView
+                    android:id="@+id/tvTabataTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:text="Sistema Tabata"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+
+                <!-- Esercizio 1 -->
+                <LinearLayout
+                    android:id="@+id/layoutExercise1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Nome esercizio 1 -->
+                    <TextView
+                        android:id="@+id/tvExercise1Name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="A.1 Esercizio 1"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <!-- Info esercizio 1 -->
+                    <TextView
+                        android:id="@+id/tvExercise1Info"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:gravity="center"
+                        android:text="i"
+                        android:textSize="20sp"
+                        android:textStyle="italic|bold" />
+                </LinearLayout>
+
+                <!-- Esercizio 2 -->
+                <LinearLayout
+                    android:id="@+id/layoutExercise2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Nome esercizio 2 -->
+                    <TextView
+                        android:id="@+id/tvExercise2Name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="A.2 Esercizio 2"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <!-- Info esercizio 2 -->
+                    <TextView
+                        android:id="@+id/tvExercise2Info"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:gravity="center"
+                        android:text="i"
+                        android:textSize="20sp"
+                        android:textStyle="italic|bold" />
+                </LinearLayout>
+
+                <!-- Esercizio 3 -->
+                <LinearLayout
+                    android:id="@+id/layoutExercise3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Nome esercizio 3 -->
+                    <TextView
+                        android:id="@+id/tvExercise3Name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="A.3 Esercizio 3"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <!-- Info esercizio 3 -->
+                    <TextView
+                        android:id="@+id/tvExercise3Info"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:gravity="center"
+                        android:text="i"
+                        android:textSize="20sp"
+                        android:textStyle="italic|bold" />
+                </LinearLayout>
+
+                <!-- Parametri allenamento -->
+                <LinearLayout
+                    android:id="@+id/layoutWorkoutParams"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
+                    android:orientation="horizontal"
+                    android:weightSum="4">
+
+                    <!-- Lavoro -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvWorkValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="20 sec"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Lavoro"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- Riposo -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvRestValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="25 sec"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Riposo"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- Serie -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvSeriesValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="9/12"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Serie"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- Set -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvSetValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="4"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Set"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Recupero tra set -->
+                <TextView
+                    android:id="@+id/tvSetRest"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Recupero tra i set: 1 minuto"
+                    android:textSize="16sp"
+                    android:textStyle="italic" />
+
+                <!-- Bottoni azione -->
+                <LinearLayout
+                    android:id="@+id/layoutWorkoutButtons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <!-- Bottone esecuzione -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExecution"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:text="Vai al timer"
+                        app:cornerRadius="30dp" />
+
+                    <!-- Bottone storico -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHistory"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:text="Storico"
+                        app:cornerRadius="30dp" />
+                </LinearLayout>
+
+                <!-- Titolo note -->
+                <TextView
+                    android:id="@+id/tvWorkoutNoteLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:text="Note"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- Testo note -->
+                <TextView
+                    android:id="@+id/tvWorkoutNoteText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Note allenamento"
+                    android:textSize="16sp"
+                    android:lineSpacingExtra="5dp" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+</ScrollView>
