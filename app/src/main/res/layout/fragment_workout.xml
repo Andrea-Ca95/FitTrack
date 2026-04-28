@@ -31,12 +31,55 @@
             android:text="Allenamenti proposti in base al tuo obiettivo"
             android:textSize="16sp" />
 
+        <!-- Card riepilogo allenamenti completati -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardWorkoutStats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <!-- Titolo card -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Storico allenamenti"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- Ultimo allenamento -->
+                <TextView
+                    android:id="@+id/tvLastCompletedWorkout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Ultimo allenamento: nessuno"
+                    android:textSize="15sp" />
+
+                <!-- Totale allenamenti -->
+                <TextView
+                    android:id="@+id/tvCompletedWorkoutsCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Allenamenti completati: 0"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Card allenamento 1 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardWorkout1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="16dp"
             android:clickable="true"
             android:focusable="true"
             app:cardCornerRadius="16dp"

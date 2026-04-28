@@ -15,6 +15,13 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 public class WorkoutFragment extends Fragment {
 
     // Card allenamenti
@@ -22,6 +29,10 @@ public class WorkoutFragment extends Fragment {
 
     // Testi schermata
     TextView tvWorkoutSubtitle;
+
+    // Testi storico allenamenti
+    TextView tvLastCompletedWorkout;
+    TextView tvCompletedWorkoutsCount;
 
     // Testi card 1
     TextView tvWorkout1Name, tvWorkout1Subtitle, tvWorkout1Count;
@@ -58,6 +69,10 @@ public class WorkoutFragment extends Fragment {
         // Collego il sottotitolo schermata al codice Java
         tvWorkoutSubtitle = view.findViewById(R.id.tvWorkoutSubtitle);
 
+        // Collego i testi dello storico allenamenti
+        tvLastCompletedWorkout = view.findViewById(R.id.tvLastCompletedWorkout);
+        tvCompletedWorkoutsCount = view.findViewById(R.id.tvCompletedWorkoutsCount);
+
         // Collego i testi card 1
         tvWorkout1Name = view.findViewById(R.id.tvWorkout1Name);
         tvWorkout1Subtitle = view.findViewById(R.id.tvWorkout1Subtitle);
@@ -83,9 +98,11 @@ public class WorkoutFragment extends Fragment {
         // Se l'utente esiste, carico il goal
         if (currentUser != null) {
             loadGoalAndSetupWorkouts(currentUser, view);
+            loadWorkoutStats(currentUser);
         } else {
             // Se non trovo l'utente, imposto workout generici
             setupMaintenanceWorkouts(view);
+            setEmptyWorkoutStats();
         }
 
         return view;
@@ -223,4 +240,73 @@ public class WorkoutFragment extends Fragment {
         // Apro il fragment dettaglio
         Navigation.findNavController(view).navigate(R.id.workoutDetailFragment, bundle);
     }
+
+    // Carico statistiche degli allenamenti completati
+    private void loadWorkoutStats(FirebaseUser currentUser) {
+        db.collection("users")
+                .document(currentUser.getUid())
+                .collection("completed_workouts")
+                .orderBy("completedAt", Query.Direction.DESCENDING)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+
+                    // Se non ci sono allenamenti completati
+                    if (queryDocumentSnapshots.isEmpty()) {
+                        setEmptyWorkoutStats();
+                        return;
+                    }
+
+                    // Totale allenamenti completati
+                    int completedCount = queryDocumentSnapshots.size();
+                    tvCompletedWorkoutsCount.setText("Allenamenti completati: " + completedCount);
+
+                    // Primo documento ordinato per data discendente
+                    QueryDocumentSnapshot latestWorkout = null;
+
+                    for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
+                        latestWorkout = document;
+                        break;
+                    }
+
+                    // Controllo sicurezza
+                    if (latestWorkout == null) {
+                        setEmptyWorkoutStats();
+                        return;
+                    }
+
+                    // Recupero dati ultimo allenamento
+                    String workoutName = latestWorkout.getString("workoutName");
+                    Long completedAt = latestWorkout.getLong("completedAt");
+
+                    // Fallback nome workout
+                    if (workoutName == null || workoutName.trim().isEmpty()) {
+                        workoutName = "Allenamento";
+                    }
+
+                    // Formattazione data
+                    String dateText = "";
+                    if (completedAt != null) {
+                        dateText = " - " + formatWorkoutDate(completedAt);
+                    }
+
+                    // Aggiorno UI
+                    tvLastCompletedWorkout.setText("Ultimo allenamento: " + workoutName + dateText);
+                })
+                .addOnFailureListener(e -> {
+                    setEmptyWorkoutStats();
+                });
+    }
+
+    // Imposto testo quando non ci sono allenamenti
+    private void setEmptyWorkoutStats() {
+        tvLastCompletedWorkout.setText("Ultimo allenamento: nessuno");
+        tvCompletedWorkoutsCount.setText("Allenamenti completati: 0");
+    }
+
+    // Formato data storico allenamento
+    private String formatWorkoutDate(long timestamp) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+        return dateFormat.format(new Date(timestamp));
+    }
+    
 }

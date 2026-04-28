@@ -14,6 +14,15 @@ import android.widget.NumberPicker;
 import android.widget.TextView;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
+import android.widget.Toast;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -66,6 +75,13 @@ public class TabataTimerFragment extends Fragment {
     // Handler per riprodurre beep ravvicinati
     private Handler soundHandler = new Handler(Looper.getMainLooper());
 
+    // Firebase
+    private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
+
+    // Nome workout ricevuto dal dettaglio allenamento
+    private String workoutName = "";
+
     public TabataTimerFragment() {
         // Costruttore vuoto richiesto
     }
@@ -83,6 +99,12 @@ public class TabataTimerFragment extends Fragment {
         // Inizializzo audio e voce
         setupAudio();
 
+        // Inizializzo Firebase
+        setupFirebase();
+
+        // Leggo eventuali dati ricevuti dal workout
+        readArguments();
+
         // Aggiorno i valori iniziali
         updateDisplayedValues();
 
@@ -93,6 +115,19 @@ public class TabataTimerFragment extends Fragment {
         setupTimerButton();
 
         return view;
+    }
+
+    // Inizializzo Firebase Auth e Firestore
+    private void setupFirebase() {
+        mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
+    }
+
+    // Leggo i dati ricevuti dal fragment precedente
+    private void readArguments() {
+        if (getArguments() != null) {
+            workoutName = getArguments().getString("workout_name", "");
+        }
     }
 
     // Collego componenti XML
@@ -512,7 +547,7 @@ public class TabataTimerFragment extends Fragment {
         tvCountdown.setText("00:00");
     }
 
-    // Fine timer
+    // Fine timer completo
     private void finishTimer() {
         timerRunning = false;
         btnStartTimer.setText("AVVIA IL TIMER");
@@ -521,6 +556,9 @@ public class TabataTimerFragment extends Fragment {
 
         // Avviso vocale finale
         speakMessage("Ben fatto");
+
+        // Salvo lo storico dell'allenamento completato
+        saveCompletedWorkout();
     }
 
     // Calcolo tempo totale
@@ -588,6 +626,51 @@ public class TabataTimerFragment extends Fragment {
             textToSpeech.shutdown();
             textToSpeech = null;
         }
+    }
+
+    // Salvo allenamento completato su Firestore
+    private void saveCompletedWorkout() {
+
+        // Recupero utente autenticato
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        // Controllo utente nullo
+        if (currentUser == null) {
+            Toast.makeText(requireContext(), "Utente non autenticato: allenamento non salvato", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Se il timer è stato aperto dalla toolbar, uso nome generico
+        String finalWorkoutName;
+        if (TextUtils.isEmpty(workoutName)) {
+            finalWorkoutName = "Timer Tabata libero";
+        } else {
+            finalWorkoutName = workoutName;
+        }
+
+        // Creo dati allenamento completato
+        Map<String, Object> completedWorkout = new HashMap<>();
+        completedWorkout.put("workoutName", finalWorkoutName);
+        completedWorkout.put("seriesCount", seriesCount);
+        completedWorkout.put("workSeconds", workSeconds);
+        completedWorkout.put("restSeconds", restSeconds);
+        completedWorkout.put("setCount", setCount);
+        completedWorkout.put("setRestSeconds", setRestSeconds);
+        completedWorkout.put("preparationSeconds", 10);
+        completedWorkout.put("totalSeconds", calculateTotalSeconds());
+        completedWorkout.put("completedAt", System.currentTimeMillis());
+
+        // Salvo nella sotto-collezione utente
+        db.collection("users")
+                .document(currentUser.getUid())
+                .collection("completed_workouts")
+                .add(completedWorkout)
+                .addOnSuccessListener(documentReference -> {
+                    Toast.makeText(requireContext(), "Allenamento salvato nello storico", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(requireContext(), "Errore salvataggio allenamento", Toast.LENGTH_SHORT).show();
+                });
     }
 
     // Listener interno per leggere il valore selezionato

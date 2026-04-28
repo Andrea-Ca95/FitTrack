@@ -339,10 +339,17 @@ public class WorkoutDetailFragment extends Fragment {
                 showExerciseInfoDialog(exercise3Name, exercise3Variants)
         );
 
-        // Apro la schermata timer
-        btnExecution.setOnClickListener(v ->
-                androidx.navigation.Navigation.findNavController(v).navigate(R.id.tabataTimerFragment)
-        );
+        // Apro il timer passando il nome del workout selezionato
+        btnExecution.setOnClickListener(v -> {
+
+            // Creo i dati da passare al timer
+            Bundle bundle = new Bundle();
+            bundle.putString("workout_name", workoutName);
+
+            // Apro la schermata Timer Tabata
+            androidx.navigation.Navigation.findNavController(v)
+                    .navigate(R.id.tabataTimerFragment, bundle);
+        });
 
         // Mostro lo storico dei pesi degli esercizi dell'allenamento
         btnHistory.setOnClickListener(v -> showWeightHistoryDialog());
