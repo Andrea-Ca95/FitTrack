@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <!-- Contenitore principale -->
+    <LinearLayout
+        android:id="@+id/layoutCompletedWorkoutsRoot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Titolo schermata -->
+        <TextView
+            android:id="@+id/tvCompletedWorkoutsTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Storico allenamenti"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <!-- Sottotitolo schermata -->
+        <TextView
+            android:id="@+id/tvCompletedWorkoutsSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Elenco degli allenamenti completati"
+            android:textSize="16sp" />
+
+        <!-- Messaggio lista vuota -->
+        <TextView
+            android:id="@+id/tvEmptyCompletedWorkouts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Nessun allenamento completato"
+            android:textSize="16sp" />
+
+        <!-- Contenitore card allenamenti -->
+        <LinearLayout
+            android:id="@+id/layoutCompletedWorkoutsList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+</ScrollView>

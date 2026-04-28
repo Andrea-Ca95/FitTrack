@@ -71,4 +71,10 @@
         android:name="com.MrGhittu.fittrack.TabataTimerFragment"
         android:label="Timer Tabata" />
 
+    <!-- Fragment storico allenamenti -->
+    <fragment
+        android:id="@+id/completedWorkoutsFragment"
+        android:name="com.MrGhittu.fittrack.CompletedWorkoutsFragment"
+        android:label="Storico allenamenti" />
+
 </navigation>

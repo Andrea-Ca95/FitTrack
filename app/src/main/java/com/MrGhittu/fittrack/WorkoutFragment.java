@@ -27,6 +27,9 @@ public class WorkoutFragment extends Fragment {
     // Card allenamenti
     MaterialCardView cardWorkout1, cardWorkout2, cardWorkout3;
 
+    // Card storico allenamenti
+    MaterialCardView cardWorkoutStats;
+
     // Testi schermata
     TextView tvWorkoutSubtitle;
 
@@ -72,6 +75,14 @@ public class WorkoutFragment extends Fragment {
         // Collego i testi dello storico allenamenti
         tvLastCompletedWorkout = view.findViewById(R.id.tvLastCompletedWorkout);
         tvCompletedWorkoutsCount = view.findViewById(R.id.tvCompletedWorkoutsCount);
+
+        // Collego la card storico allenamenti
+        cardWorkoutStats = view.findViewById(R.id.cardWorkoutStats);
+
+        // Apro la schermata completa dello storico
+        cardWorkoutStats.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.completedWorkoutsFragment)
+        );
 
         // Collego i testi card 1
         tvWorkout1Name = view.findViewById(R.id.tvWorkout1Name);
@@ -308,5 +319,5 @@ public class WorkoutFragment extends Fragment {
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
         return dateFormat.format(new Date(timestamp));
     }
-    
+
 }
