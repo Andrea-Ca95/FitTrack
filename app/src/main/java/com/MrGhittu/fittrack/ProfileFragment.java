@@ -15,6 +15,16 @@ import android.widget.Toast;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.AdapterView;
+import android.widget.LinearLayout;
+import android.app.AlertDialog;
+import android.widget.ImageView;
+
+import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.Query;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -63,6 +73,9 @@ public class ProfileFragment extends Fragment {
     private boolean isLoadingProfile = true;
     private boolean hasProfileChanges = false;
 
+    // Icona profilo corrente
+    private String selectedProfileIcon = "default";
+
     // Valori originali caricati dal profilo
     private String originalSex = "";
     private String originalAge = "";
@@ -71,8 +84,16 @@ public class ProfileFragment extends Fragment {
     private String originalActivityLevel = "";
     private String originalWeeklyWorkoutGoal = "";
 
+    // Sezione premi ottenuti
+    private TextView tvBadgesEmpty;
+    private LinearLayout layoutBadgesList;
+
+    // Icona profilo selezionata
+    private ImageView imgSelectedProfileIcon;
+    private TextView tvSelectedProfileIconInfo;
+
     public ProfileFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override
@@ -123,7 +144,7 @@ public class ProfileFragment extends Fragment {
 
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                // Non serve gestire questa fase
+
             }
 
             @Override
@@ -133,7 +154,7 @@ public class ProfileFragment extends Fragment {
 
             @Override
             public void afterTextChanged(Editable s) {
-                // Non serve gestire questa fase
+
             }
         });
     }
@@ -232,6 +253,10 @@ public class ProfileFragment extends Fragment {
         tvProfileEmail = view.findViewById(R.id.tvProfileEmail);
         tvProfileGoal = view.findViewById(R.id.tvProfileGoal);
 
+        // Collego icona profilo selezionata
+        imgSelectedProfileIcon = view.findViewById(R.id.imgSelectedProfileIcon);
+        tvSelectedProfileIconInfo = view.findViewById(R.id.tvSelectedProfileIconInfo);
+
         spinnerSex = view.findViewById(R.id.spinnerSex);
         etAge = view.findViewById(R.id.etAge);
         etHeight = view.findViewById(R.id.etHeight);
@@ -241,6 +266,10 @@ public class ProfileFragment extends Fragment {
         spinnerWeeklyWorkoutGoal = view.findViewById(R.id.spinnerWeeklyWorkoutGoal);
         tvWeeklyWorkoutProgress = view.findViewById(R.id.tvWeeklyWorkoutProgress);
         tvWeeklyReward = view.findViewById(R.id.tvWeeklyReward);
+
+        // Collego sezione premi
+        tvBadgesEmpty = view.findViewById(R.id.tvBadgesEmpty);
+        layoutBadgesList = view.findViewById(R.id.layoutBadgesList);
 
         btnSaveProfile = view.findViewById(R.id.btnSaveProfile);
         btnLogout = view.findViewById(R.id.btnLogout);
@@ -317,6 +346,9 @@ public class ProfileFragment extends Fragment {
         }
         tvProfileEmail.setText("Email: " + email);
 
+        // Carico premi ottenuti
+        loadBadges(currentUser);
+
         // Leggo documento utente
         db.collection("users")
                 .document(currentUser.getUid())
@@ -334,6 +366,18 @@ public class ProfileFragment extends Fragment {
                     if (goal == null || goal.trim().isEmpty()) {
                         goal = "-";
                     }
+
+                    // Icona profilo selezionata
+                    String savedProfileIcon = documentSnapshot.getString("selectedProfileIcon");
+
+                    if (savedProfileIcon != null && !savedProfileIcon.trim().isEmpty()) {
+                        selectedProfileIcon = savedProfileIcon;
+                    } else {
+                        selectedProfileIcon = "default";
+                    }
+
+                    // Aggiorno icona profilo mostrata
+                    updateSelectedProfileIconView();
 
                     currentGoal = goal;
 
@@ -478,7 +522,11 @@ public class ProfileFragment extends Fragment {
                         weeklyCompletedWorkouts++;
                     }
 
+                    // Aggiorno messaggio premio
                     updateWeeklyRewardText();
+
+                    // Controllo se va assegnato il premio settimanale
+                    checkAndSaveWeeklyBadgeIfNeeded(currentUser);
                 })
                 .addOnFailureListener(e -> {
                     weeklyCompletedWorkouts = 0;
@@ -591,5 +639,324 @@ public class ProfileFragment extends Fragment {
         }
 
         return String.format(Locale.getDefault(), "%.1f", value);
+    }
+
+    // Controllo se l'utente ha raggiunto il premio settimanale
+    private void checkAndSaveWeeklyBadgeIfNeeded(FirebaseUser currentUser) {
+
+        int weeklyGoal = parseIntOrDefault(
+                spinnerWeeklyWorkoutGoal.getSelectedItem().toString(),
+                3
+        );
+
+        // Se l'obiettivo non è stato raggiunto, non assegno premi
+        if (weeklyCompletedWorkouts < weeklyGoal) {
+            return;
+        }
+
+        String weekKey = getCurrentWeekKey();
+        String badgeId = "weekly_goal_" + weekKey;
+
+        DocumentReference badgeReference = db.collection("users")
+                .document(currentUser.getUid())
+                .collection("badges")
+                .document(badgeId);
+
+        // Controllo se il premio esiste già
+        badgeReference.get()
+                .addOnSuccessListener(documentSnapshot -> {
+
+                    // Evito duplicati nella stessa settimana
+                    if (documentSnapshot.exists()) {
+                        loadBadges(currentUser);
+                        return;
+                    }
+
+                    // Creo dati premio
+                    Map<String, Object> badgeData = new HashMap<>();
+                    badgeData.put("title", "Costanza settimanale");
+                    badgeData.put("description", "Hai raggiunto il tuo obiettivo di allenamenti settimanali.");
+                    badgeData.put("type", "weekly_goal");
+                    badgeData.put("weekKey", weekKey);
+                    badgeData.put("earnedAt", System.currentTimeMillis());
+                    badgeData.put("iconName", "badge_consistency");
+                    badgeData.put("canBeProfileIcon", true);
+
+                    // Salvo premio su Firestore
+                    badgeReference.set(badgeData)
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(requireContext(), "Nuovo premio ottenuto: Costanza settimanale", Toast.LENGTH_SHORT).show();
+                                loadBadges(currentUser);
+                            })
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(requireContext(), "Errore salvataggio premio", Toast.LENGTH_SHORT).show();
+                            });
+                });
+    }
+
+    // Carico premi ottenuti da Firestore
+    private void loadBadges(FirebaseUser currentUser) {
+        db.collection("users")
+                .document(currentUser.getUid())
+                .collection("badges")
+                .orderBy("earnedAt", Query.Direction.DESCENDING)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+
+                    // Pulisco lista premi
+                    layoutBadgesList.removeAllViews();
+
+                    // Stato vuoto
+                    if (queryDocumentSnapshots.isEmpty()) {
+                        tvBadgesEmpty.setVisibility(View.VISIBLE);
+                        return;
+                    }
+
+                    // Mostro lista premi
+                    tvBadgesEmpty.setVisibility(View.GONE);
+
+                    for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
+                        String title = document.getString("title");
+                        String description = document.getString("description");
+                        String type = document.getString("type");
+                        String iconName = document.getString("iconName");
+                        Long earnedAt = document.getLong("earnedAt");
+                        Boolean canBeProfileIcon = document.getBoolean("canBeProfileIcon");
+
+                        // I vecchi premi senza campo canBeProfileIcon restano comunque utilizzabili
+                        if (canBeProfileIcon == null) {
+                            canBeProfileIcon = true;
+                        }
+
+                        addBadgeCard(title, description, type, earnedAt, iconName, canBeProfileIcon);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    layoutBadgesList.removeAllViews();
+                    tvBadgesEmpty.setVisibility(View.VISIBLE);
+                    tvBadgesEmpty.setText("Errore caricamento premi");
+                });
+    }
+
+    // Aggiungo card premio al profilo
+    private void addBadgeCard(String title, String description, String type, Long earnedAt, String iconName, boolean canBeProfileIcon) {
+
+        // Fallback dati
+        if (title == null || title.trim().isEmpty()) {
+            title = "Premio";
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            description = "Premio ottenuto";
+        }
+
+        if (iconName == null || iconName.trim().isEmpty()) {
+            iconName = "badge_consistency";
+        }
+
+        String dateText = "Data non disponibile";
+        if (earnedAt != null) {
+            dateText = formatBadgeDate(earnedAt);
+        }
+
+        // Creo card premio
+        MaterialCardView badgeCard = new MaterialCardView(requireContext());
+        badgeCard.setRadius(dp(14));
+        badgeCard.setCardElevation(dp(3));
+        badgeCard.setUseCompatPadding(true);
+        badgeCard.setClickable(true);
+        badgeCard.setFocusable(true);
+
+        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        cardParams.setMargins(0, 0, 0, dp(10));
+        badgeCard.setLayoutParams(cardParams);
+
+        // Contenitore orizzontale card
+        LinearLayout badgeContent = new LinearLayout(requireContext());
+        badgeContent.setOrientation(LinearLayout.HORIZONTAL);
+        badgeContent.setPadding(dp(16), dp(14), dp(16), dp(14));
+        badgeContent.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+        // Icona premio
+        ImageView badgeIcon = new ImageView(requireContext());
+        badgeIcon.setImageResource(getProfileIconResource(iconName));
+
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(
+                dp(42),
+                dp(42)
+        );
+        iconParams.setMargins(0, 0, dp(14), 0);
+
+        // Contenitore testi
+        LinearLayout textContainer = new LinearLayout(requireContext());
+        textContainer.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout.LayoutParams textContainerParams = new LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1
+        );
+
+        // Titolo premio
+        TextView tvBadgeTitle = new TextView(requireContext());
+        tvBadgeTitle.setText(title);
+        tvBadgeTitle.setTextSize(18);
+        tvBadgeTitle.setTypeface(tvBadgeTitle.getTypeface(), android.graphics.Typeface.BOLD);
+
+        // Descrizione premio
+        TextView tvBadgeDescription = new TextView(requireContext());
+        tvBadgeDescription.setText(description);
+        tvBadgeDescription.setTextSize(15);
+
+        // Data premio
+        TextView tvBadgeDate = new TextView(requireContext());
+        tvBadgeDate.setText("Ottenuto il: " + dateText);
+        tvBadgeDate.setTextSize(13);
+        tvBadgeDate.setTypeface(tvBadgeDate.getTypeface(), android.graphics.Typeface.ITALIC);
+
+        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        descriptionParams.setMargins(0, dp(6), 0, 0);
+
+        LinearLayout.LayoutParams dateParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        dateParams.setMargins(0, dp(8), 0, 0);
+
+        // Aggiungo testi al contenitore
+        textContainer.addView(tvBadgeTitle);
+        textContainer.addView(tvBadgeDescription, descriptionParams);
+        textContainer.addView(tvBadgeDate, dateParams);
+
+        // Aggiungo icona e testi alla card
+        badgeContent.addView(badgeIcon, iconParams);
+        badgeContent.addView(textContainer, textContainerParams);
+
+        // Aggiungo contenuto alla card
+        badgeCard.addView(badgeContent);
+
+        String finalTitle = title;
+        String finalDescription = description;
+        String finalDateText = dateText;
+        String finalIconName = iconName;
+
+        // Click sul premio
+        badgeCard.setOnClickListener(v -> {
+            showBadgeDetailDialog(
+                    finalTitle,
+                    finalDescription,
+                    finalDateText,
+                    finalIconName,
+                    canBeProfileIcon
+            );
+        });
+
+        // Aggiungo card alla lista
+        layoutBadgesList.addView(badgeCard);
+    }
+
+    // Mostro dettaglio premio
+    private void showBadgeDetailDialog(String title, String description, String dateText, String iconName, boolean canBeProfileIcon) {
+
+        String message =
+                description + "\n\n" +
+                        "Ottenuto il: " + dateText;
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("Chiudi", null);
+
+        // Se il premio è utilizzabile, mostro il pulsante per usarlo come icona
+        if (canBeProfileIcon) {
+            builder.setNeutralButton("Usa come icona profilo", (dialog, which) -> {
+                saveSelectedProfileIcon(iconName);
+            });
+        }
+
+        builder.show();
+    }
+
+    // Creo chiave settimana corrente
+    private String getCurrentWeekKey() {
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.setFirstDayOfWeek(Calendar.MONDAY);
+        calendar.setMinimalDaysInFirstWeek(4);
+
+        int year = calendar.get(Calendar.YEAR);
+        int week = calendar.get(Calendar.WEEK_OF_YEAR);
+
+        return String.format(Locale.getDefault(), "%04d-W%02d", year, week);
+    }
+
+    // Format data premio
+    private String formatBadgeDate(long timestamp) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        return dateFormat.format(new Date(timestamp));
+    }
+
+    // Conversione dp in pixel
+    private int dp(int value) {
+        return (int) (value * requireContext().getResources().getDisplayMetrics().density);
+    }
+
+    // Salvo icona profilo selezionata su Firestore
+    private void saveSelectedProfileIcon(String iconName) {
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            Toast.makeText(requireContext(), "Utente non autenticato", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        db.collection("users")
+                .document(currentUser.getUid())
+                .update("selectedProfileIcon", iconName)
+                .addOnSuccessListener(unused -> {
+
+                    // Aggiorno valore locale
+                    selectedProfileIcon = iconName;
+
+                    // Aggiorno UI
+                    updateSelectedProfileIconView();
+
+                    Toast.makeText(requireContext(), "Icona profilo aggiornata", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(requireContext(), "Errore aggiornamento icona profilo", Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    // Aggiorno icona profilo mostrata nella schermata
+    private void updateSelectedProfileIconView() {
+
+        if (imgSelectedProfileIcon == null || tvSelectedProfileIconInfo == null) {
+            return;
+        }
+
+        imgSelectedProfileIcon.setImageResource(getProfileIconResource(selectedProfileIcon));
+
+        if ("badge_consistency".equals(selectedProfileIcon)) {
+            tvSelectedProfileIconInfo.setText("Icona selezionata: Costanza settimanale");
+        } else {
+            tvSelectedProfileIconInfo.setText("Icona predefinita");
+        }
+    }
+
+    // Recupero drawable corretto in base al nome icona
+    private int getProfileIconResource(String iconName) {
+
+        if ("badge_consistency".equals(iconName)) {
+            return R.drawable.ic_badge_trophy;
+        }
+
+        return android.R.drawable.ic_menu_myplaces;
     }
 }

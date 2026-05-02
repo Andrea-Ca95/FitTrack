@@ -15,6 +15,10 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -30,6 +34,13 @@ public class MainActivity extends AppCompatActivity {
     // Controller navigation
     NavController navController;
 
+    // Icona profilo selezionata dall'utente
+    private String selectedProfileIcon = "default";
+
+    // Firebase
+    private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
+
     // Flag per evitare loop quando aggiorno la bottom navigation da codice
     boolean isUpdatingBottomNav = false;
 
@@ -44,12 +55,18 @@ public class MainActivity extends AppCompatActivity {
         toolbarMain = findViewById(R.id.toolbarMain);
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
 
+        // Inizializzo Firebase
+        mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
+
+        // Carico icona profilo salvata
+        loadSelectedProfileIcon();
+
         // Imposto la toolbar come action bar
         setSupportActionBar(toolbarMain);
 
         // Recupero il NavHostFragment dal layout
-        NavHostFragment navHostFragment =
-                (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
 
         // Controllo di sicurezza
         if (navHostFragment == null) {
@@ -100,6 +117,9 @@ public class MainActivity extends AppCompatActivity {
             // Aggiorno il menu della toolbar
             invalidateOptionsMenu();
 
+            // Ricarico icona profilo quando cambio schermata
+            loadSelectedProfileIcon();
+
             // Aggiorno la visibilità della bottom navigation
             updateBottomNavigationVisibility(destination);
 
@@ -113,6 +133,39 @@ public class MainActivity extends AppCompatActivity {
                 toolbarMain.setNavigationIcon(R.drawable.ic_arrow_back_white);
             }
         });
+    }
+
+    // Carico icona profilo selezionata da Firestore
+    private void loadSelectedProfileIcon() {
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            selectedProfileIcon = "default";
+            invalidateOptionsMenu();
+            return;
+        }
+
+        db.collection("users")
+                .document(currentUser.getUid())
+                .get()
+                .addOnSuccessListener(documentSnapshot -> {
+
+                    String savedIcon = documentSnapshot.getString("selectedProfileIcon");
+
+                    if (savedIcon != null && !savedIcon.trim().isEmpty()) {
+                        selectedProfileIcon = savedIcon;
+                    } else {
+                        selectedProfileIcon = "default";
+                    }
+
+                    // Aggiorno la toolbar
+                    invalidateOptionsMenu();
+                })
+                .addOnFailureListener(e -> {
+                    selectedProfileIcon = "default";
+                    invalidateOptionsMenu();
+                });
     }
 
     @Override
@@ -137,6 +190,11 @@ public class MainActivity extends AppCompatActivity {
 
         // Recupero l'item profilo
         MenuItem profileItem = menu.findItem(R.id.action_profile);
+
+        // Aggiorno icona profilo in base al premio selezionato
+        if (profileItem != null) {
+            profileItem.setIcon(getProfileIconResource(selectedProfileIcon));
+        }
         // Recupero l'item timer
         MenuItem timerItem = menu.findItem(R.id.action_timer);
 
@@ -256,5 +314,15 @@ public class MainActivity extends AppCompatActivity {
         // Gestisco il tasto indietro della toolbar
         return NavigationUI.navigateUp(navController, appBarConfiguration)
                 || super.onSupportNavigateUp();
+    }
+
+    // Recupero drawable dell'icona profilo selezionata
+    private int getProfileIconResource(String iconName) {
+
+        if ("badge_consistency".equals(iconName)) {
+            return R.drawable.ic_badge_trophy;
+        }
+
+        return android.R.drawable.ic_menu_myplaces;
     }
 }
