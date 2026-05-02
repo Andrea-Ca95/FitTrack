@@ -60,4 +60,7 @@ dependencies {
 
 // Navigation UI
     implementation("androidx.navigation:navigation-ui:2.9.7")
+
+    // QR Code generation
+    implementation("com.google.zxing:core:3.5.4")
 }

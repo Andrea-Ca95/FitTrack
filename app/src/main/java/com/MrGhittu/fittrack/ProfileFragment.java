@@ -38,6 +38,8 @@ import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ProfileFragment extends Fragment {
 
@@ -75,6 +77,12 @@ public class ProfileFragment extends Fragment {
 
     // Icona profilo corrente
     private String selectedProfileIcon = "default";
+
+    // Card icona profilo
+    private MaterialCardView cardProfileIcon;
+
+    // Stato premio Costanza settimanale
+    private boolean hasConsistencyBadge = false;
 
     // Valori originali caricati dal profilo
     private String originalSex = "";
@@ -257,6 +265,9 @@ public class ProfileFragment extends Fragment {
         imgSelectedProfileIcon = view.findViewById(R.id.imgSelectedProfileIcon);
         tvSelectedProfileIconInfo = view.findViewById(R.id.tvSelectedProfileIconInfo);
 
+        // Collego card icona profilo
+        cardProfileIcon = view.findViewById(R.id.cardProfileIcon);
+
         spinnerSex = view.findViewById(R.id.spinnerSex);
         etAge = view.findViewById(R.id.etAge);
         etHeight = view.findViewById(R.id.etHeight);
@@ -431,6 +442,9 @@ public class ProfileFragment extends Fragment {
     private void setupClicks() {
 
         btnSaveProfile.setOnClickListener(v -> saveProfileData());
+
+        // Apro scelta icona profilo
+        cardProfileIcon.setOnClickListener(v -> showProfileIconSelectionDialog());
 
         btnLogout.setOnClickListener(v -> {
             mAuth.signOut();
@@ -715,6 +729,9 @@ public class ProfileFragment extends Fragment {
                     // Mostro lista premi
                     tvBadgesEmpty.setVisibility(View.GONE);
 
+                    // Reset stato premio Costanza settimanale
+                    hasConsistencyBadge = false;
+
                     for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
                         String title = document.getString("title");
                         String description = document.getString("description");
@@ -722,6 +739,11 @@ public class ProfileFragment extends Fragment {
                         String iconName = document.getString("iconName");
                         Long earnedAt = document.getLong("earnedAt");
                         Boolean canBeProfileIcon = document.getBoolean("canBeProfileIcon");
+
+                        // Verifico se il premio Costanza settimanale è stato ottenuto
+                        if ("badge_consistency".equals(iconName)) {
+                            hasConsistencyBadge = true;
+                        }
 
                         // I vecchi premi senza campo canBeProfileIcon restano comunque utilizzabili
                         if (canBeProfileIcon == null) {
@@ -942,12 +964,7 @@ public class ProfileFragment extends Fragment {
         }
 
         imgSelectedProfileIcon.setImageResource(getProfileIconResource(selectedProfileIcon));
-
-        if ("badge_consistency".equals(selectedProfileIcon)) {
-            tvSelectedProfileIconInfo.setText("Icona selezionata: Costanza settimanale");
-        } else {
-            tvSelectedProfileIconInfo.setText("Icona predefinita");
-        }
+        tvSelectedProfileIconInfo.setText("Icona selezionata: " + getProfileIconLabel(selectedProfileIcon));
     }
 
     // Recupero drawable corretto in base al nome icona
@@ -957,6 +974,64 @@ public class ProfileFragment extends Fragment {
             return R.drawable.ic_badge_trophy;
         }
 
+        if ("profile_dumbbell".equals(iconName)) {
+            return R.drawable.ic_profile_dumbbell;
+        }
+
+        if ("badge_friendship".equals(iconName)) {
+            return R.drawable.ic_badge_friendship;
+        }
+
         return android.R.drawable.ic_menu_myplaces;
+    }
+
+    // Apro dialog per scegliere icona profilo
+    private void showProfileIconSelectionDialog() {
+
+        List<String> iconLabels = new ArrayList<>();
+        List<String> iconValues = new ArrayList<>();
+
+        // Icona base sempre disponibile
+        iconLabels.add("Icona predefinita");
+        iconValues.add("default");
+
+        // Icona manubrio sempre disponibile
+        iconLabels.add("Manubrio");
+        iconValues.add("profile_dumbbell");
+
+        // Coppa disponibile se premio ottenuto o già selezionato
+        if (hasConsistencyBadge || "badge_consistency".equals(selectedProfileIcon)) {
+            iconLabels.add("Costanza settimanale");
+            iconValues.add("badge_consistency");
+        }
+
+        String[] labelsArray = iconLabels.toArray(new String[0]);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Scegli icona profilo")
+                .setItems(labelsArray, (dialog, which) -> {
+                    String selectedIcon = iconValues.get(which);
+                    saveSelectedProfileIcon(selectedIcon);
+                })
+                .setNegativeButton("Annulla", null)
+                .show();
+    }
+
+    // Restituisce nome leggibile icona
+    private String getProfileIconLabel(String iconName) {
+
+        if ("badge_consistency".equals(iconName)) {
+            return "Costanza settimanale";
+        }
+
+        if ("profile_dumbbell".equals(iconName)) {
+            return "Manubrio";
+        }
+
+        if ("badge_friendship".equals(iconName)) {
+            return "Amicizia";
+        }
+
+        return "Predefinita";
     }
 }

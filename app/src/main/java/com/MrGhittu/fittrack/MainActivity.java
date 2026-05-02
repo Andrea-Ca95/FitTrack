@@ -323,6 +323,14 @@ public class MainActivity extends AppCompatActivity {
             return R.drawable.ic_badge_trophy;
         }
 
+        if ("profile_dumbbell".equals(iconName)) {
+            return R.drawable.ic_profile_dumbbell;
+        }
+
+        if ("badge_friendship".equals(iconName)) {
+            return R.drawable.ic_badge_friendship;
+        }
+
         return android.R.drawable.ic_menu_myplaces;
     }
 }
