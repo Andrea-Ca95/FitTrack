@@ -71,6 +71,19 @@
             android:text="Mantenimento" />
     </RadioGroup>
 
+    <!-- Codice invito opzionale -->
+    <EditText
+        android:id="@+id/etInviteCode"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:hint="Codice invito opzionale"
+        android:inputType="text|textCapCharacters"
+        android:singleLine="true"
+        app:layout_constraintTop_toBottomOf="@id/radioGroupGoal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Bottone salva -->
     <Button
         android:id="@+id/btnSaveProfile"
@@ -78,7 +91,7 @@
         android:layout_height="wrap_content"
         android:text="Salva profilo"
         android:layout_marginTop="32dp"
-        app:layout_constraintTop_toBottomOf="@id/radioGroupGoal"
+        app:layout_constraintTop_toBottomOf="@id/etInviteCode"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

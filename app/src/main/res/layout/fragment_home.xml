@@ -31,6 +31,54 @@
             android:text="Bentornato"
             android:textSize="17sp" />
 
+        <!-- Card premio amicizia ottenuto -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardFriendReward"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:visibility="gone"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="18dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Premio amicizia"
+                    android:src="@drawable/ic_badge_friendship" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Nuovo premio ottenuto"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvFriendRewardMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Hai ottenuto il premio Amico invitato. Ora puoi usare l'icona Amicizia dal profilo."
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Card totale allenamenti -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardTotalWorkouts"
@@ -78,57 +126,59 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:clickable="true"
+            android:focusable="true"
             app:cardCornerRadius="16dp"
             app:cardElevation="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="20dp">
 
-                <TextView
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Invita un amico"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/tvInviteDescription"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Condividi il tuo codice invito tramite QR code."
-                    android:textSize="15sp" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Invita un amico"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
 
-                <ImageView
-                    android:id="@+id/imgInviteQr"
-                    android:layout_width="190dp"
-                    android:layout_height="190dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="16dp"
-                    android:contentDescription="QR code invito" />
+                    <TextView
+                        android:id="@+id/tvInviteDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Apri la schermata invito per copiare o condividere il tuo codice."
+                        android:textSize="15sp" />
 
-                <TextView
-                    android:id="@+id/tvInviteCode"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:text="Codice invito: -"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvInviteRewardInfo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Premio: icona Amicizia"
+                        android:textSize="14sp"
+                        android:textStyle="italic" />
+                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tvInviteRewardInfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:text="Premio futuro: icona amicizia"
-                    android:textSize="14sp"
-                    android:textStyle="italic" />
+                <ImageButton
+                    android:id="@+id/btnOpenInviteFriend"
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:layout_marginStart="16dp"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="Apri schermata invito"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_person_add"
+                    android:tint="@android:color/white" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

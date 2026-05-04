@@ -988,22 +988,67 @@ public class ProfileFragment extends Fragment {
     // Apro dialog per scegliere icona profilo
     private void showProfileIconSelectionDialog() {
 
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            Toast.makeText(requireContext(), "Utente non autenticato", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         List<String> iconLabels = new ArrayList<>();
         List<String> iconValues = new ArrayList<>();
 
-        // Icona base sempre disponibile
+        // Icone base sempre disponibili
         iconLabels.add("Icona predefinita");
         iconValues.add("default");
 
-        // Icona manubrio sempre disponibile
         iconLabels.add("Manubrio");
         iconValues.add("profile_dumbbell");
 
-        // Coppa disponibile se premio ottenuto o già selezionato
-        if (hasConsistencyBadge || "badge_consistency".equals(selectedProfileIcon)) {
-            iconLabels.add("Costanza settimanale");
-            iconValues.add("badge_consistency");
-        }
+        // Leggo i premi ottenuti e aggiungo quelli utilizzabili come icona profilo
+        db.collection("users")
+                .document(currentUser.getUid())
+                .collection("badges")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+
+                    for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
+
+                        String iconName = document.getString("iconName");
+                        String title = document.getString("title");
+                        Boolean canBeProfileIcon = document.getBoolean("canBeProfileIcon");
+
+                        if (iconName == null || iconName.trim().isEmpty()) {
+                            continue;
+                        }
+
+                        if (canBeProfileIcon != null && !canBeProfileIcon) {
+                            continue;
+                        }
+
+                        // Evito doppioni
+                        if (iconValues.contains(iconName)) {
+                            continue;
+                        }
+
+                        if (title == null || title.trim().isEmpty()) {
+                            title = getProfileIconLabel(iconName);
+                        }
+
+                        iconLabels.add(title);
+                        iconValues.add(iconName);
+                    }
+
+                    showProfileIconDialog(iconLabels, iconValues);
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(requireContext(), "Errore caricamento icone profilo", Toast.LENGTH_SHORT).show();
+                    showProfileIconDialog(iconLabels, iconValues);
+                });
+    }
+
+    // Mostro dialog con le icone disponibili
+    private void showProfileIconDialog(List<String> iconLabels, List<String> iconValues) {
 
         String[] labelsArray = iconLabels.toArray(new String[0]);
 

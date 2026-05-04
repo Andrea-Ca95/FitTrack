@@ -1,16 +1,19 @@
 package com.MrGhittu.fittrack;
 
-import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.widget.ImageButton;
 
+import androidx.navigation.Navigation;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
@@ -20,9 +23,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.zxing.BarcodeFormat;
-import com.google.zxing.MultiFormatWriter;
-import com.google.zxing.common.BitMatrix;
+
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -33,22 +34,25 @@ public class HomeFragment extends Fragment {
     // Componenti grafici
     private TextView tvHomeWelcome;
     private TextView tvTotalCompletedWorkouts;
-    private TextView tvInviteCode;
-    private ImageView imgInviteQr;
     private TextView tvNewsEmpty;
     private LinearLayout layoutNewsList;
+    private ImageButton btnOpenInviteFriend;
+    private MaterialCardView cardInviteFriend;
+
+    // Premio amicizia in Home
+    private MaterialCardView cardFriendReward;
+    private TextView tvFriendRewardMessage;
 
     // Firebase
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
 
     public HomeFragment() {
-        // Costruttore vuoto richiesto
+        // Costruttore
     }
 
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
 
         // Collego layout al fragment
         View view = inflater.inflate(R.layout.fragment_home, container, false);
@@ -62,17 +66,36 @@ public class HomeFragment extends Fragment {
         // Carico dati Home
         loadHomeData();
 
+        setupInviteCardClick(view);
+
         return view;
+    }
+
+    // Apro la schermata dedicata all'invito amico
+    private void setupInviteCardClick(View rootView) {
+
+        cardInviteFriend.setOnClickListener(v -> {
+            Navigation.findNavController(rootView).navigate(R.id.inviteFriendFragment);
+        });
+
+        btnOpenInviteFriend.setOnClickListener(v -> {
+            Navigation.findNavController(rootView).navigate(R.id.inviteFriendFragment);
+        });
     }
 
     // Collego componenti XML
     private void initViews(View view) {
         tvHomeWelcome = view.findViewById(R.id.tvHomeWelcome);
         tvTotalCompletedWorkouts = view.findViewById(R.id.tvTotalCompletedWorkouts);
-        tvInviteCode = view.findViewById(R.id.tvInviteCode);
-        imgInviteQr = view.findViewById(R.id.imgInviteQr);
+
         tvNewsEmpty = view.findViewById(R.id.tvNewsEmpty);
         layoutNewsList = view.findViewById(R.id.layoutNewsList);
+
+        cardFriendReward = view.findViewById(R.id.cardFriendReward);
+        tvFriendRewardMessage = view.findViewById(R.id.tvFriendRewardMessage);
+
+        cardInviteFriend = view.findViewById(R.id.cardInviteFriend);
+        btnOpenInviteFriend = view.findViewById(R.id.btnOpenInviteFriend);
     }
 
     // Inizializzo Firebase Auth e Firestore
@@ -92,8 +115,31 @@ public class HomeFragment extends Fragment {
 
         loadUserInfo(currentUser);
         loadTotalCompletedWorkouts(currentUser);
-        loadOrCreateInviteCode(currentUser);
+        loadFriendRewardBanner(currentUser);
         loadNewsBoard();
+    }
+
+    // Mostro banner se l'utente ha ottenuto il premio Amico invitato
+    private void loadFriendRewardBanner(FirebaseUser currentUser) {
+        db.collection("users")
+                .document(currentUser.getUid())
+                .collection("badges")
+                .document("friend_invite")
+                .get()
+                .addOnSuccessListener(documentSnapshot -> {
+
+                    if (documentSnapshot.exists()) {
+                        cardFriendReward.setVisibility(View.VISIBLE);
+                        tvFriendRewardMessage.setText(
+                                "Hai ottenuto il premio Amico invitato. Ora puoi usare l'icona Amicizia dal profilo."
+                        );
+                    } else {
+                        cardFriendReward.setVisibility(View.GONE);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    cardFriendReward.setVisibility(View.GONE);
+                });
     }
 
     // Carico nome utente
@@ -134,86 +180,10 @@ public class HomeFragment extends Fragment {
                 });
     }
 
-    // Carico o creo codice invito
-    private void loadOrCreateInviteCode(FirebaseUser currentUser) {
-        db.collection("users")
-                .document(currentUser.getUid())
-                .get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    String inviteCode = documentSnapshot.getString("inviteCode");
-
-                    if (inviteCode == null || inviteCode.trim().isEmpty()) {
-                        inviteCode = generateInviteCode(currentUser.getUid());
-                        saveInviteCode(currentUser, inviteCode);
-                    } else {
-                        showInviteCode(inviteCode);
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    String fallbackCode = generateInviteCode(currentUser.getUid());
-                    showInviteCode(fallbackCode);
-                });
-    }
-
-    // Salvo codice invito su user e invite_codes
-    private void saveInviteCode(FirebaseUser currentUser, String inviteCode) {
-
-        Map<String, Object> inviteCodeData = new HashMap<>();
-        inviteCodeData.put("ownerUid", currentUser.getUid());
-        inviteCodeData.put("createdAt", System.currentTimeMillis());
-        inviteCodeData.put("usedCount", 0);
-
-        db.collection("invite_codes")
-                .document(inviteCode)
-                .set(inviteCodeData)
-                .addOnSuccessListener(unused -> {
-                    db.collection("users")
-                            .document(currentUser.getUid())
-                            .update("inviteCode", inviteCode)
-                            .addOnSuccessListener(userUpdate -> showInviteCode(inviteCode))
-                            .addOnFailureListener(e -> showInviteCode(inviteCode));
-                })
-                .addOnFailureListener(e -> {
-                    showInviteCode(inviteCode);
-                });
-    }
-
-    // Mostro codice e QR
-    private void showInviteCode(String inviteCode) {
-        tvInviteCode.setText("Codice invito: " + inviteCode);
-
-        String inviteLink = "https://fittrack.app/invite?ref=" + inviteCode;
-        Bitmap qrBitmap = generateQrBitmap(inviteLink, 640, 640);
-
-        if (qrBitmap != null) {
-            imgInviteQr.setImageBitmap(qrBitmap);
-        }
-    }
-
     // Genero codice invito stabile
     private String generateInviteCode(String uid) {
         long hash = Math.abs((long) uid.hashCode());
         return "FT" + String.format(Locale.getDefault(), "%06d", hash % 1000000);
-    }
-
-    // Genero Bitmap QR
-    private Bitmap generateQrBitmap(String content, int width, int height) {
-        try {
-            BitMatrix bitMatrix = new MultiFormatWriter()
-                    .encode(content, BarcodeFormat.QR_CODE, width, height);
-
-            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565);
-
-            for (int x = 0; x < width; x++) {
-                for (int y = 0; y < height; y++) {
-                    bitmap.setPixel(x, y, bitMatrix.get(x, y) ? Color.BLACK : Color.WHITE);
-                }
-            }
-
-            return bitmap;
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     // Carico bacheca da Firestore

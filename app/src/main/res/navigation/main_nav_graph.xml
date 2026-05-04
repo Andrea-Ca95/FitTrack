@@ -83,4 +83,10 @@
         android:name="com.MrGhittu.fittrack.TrainingCalendarFragment"
         android:label="Calendario allenamenti" />
 
+    <!-- Fragment invito amico -->
+    <fragment
+        android:id="@+id/inviteFriendFragment"
+        android:name="com.MrGhittu.fittrack.InviteFriendFragment"
+        android:label="Invita un amico" />
+
 </navigation>
