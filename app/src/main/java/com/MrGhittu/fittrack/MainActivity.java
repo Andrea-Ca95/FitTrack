@@ -1,5 +1,9 @@
 package com.MrGhittu.fittrack;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Menu;
@@ -133,6 +137,10 @@ public class MainActivity extends AppCompatActivity {
                 toolbarMain.setNavigationIcon(R.drawable.ic_arrow_back_white);
             }
         });
+
+        // Richiedo il permesso notifiche se il telefono usa Android 13 o superiore
+        requestNotificationPermissionIfNeeded();
+
     }
 
     // Carico icona profilo selezionata da Firestore
@@ -332,5 +340,26 @@ public class MainActivity extends AppCompatActivity {
         }
 
         return android.R.drawable.ic_menu_myplaces;
+    }
+
+    // Richiede il permesso notifiche su Android 13 e versioni successive
+    private void requestNotificationPermissionIfNeeded() {
+
+        // Prima di Android 13 il permesso runtime per le notifiche non serve
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+
+        // Se il permesso è già stato concesso, non faccio nulla
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+
+        // Richiedo il permesso notifiche all'utente
+        requestPermissions(
+                new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                3001
+        );
     }
 }

@@ -60,4 +60,7 @@ dependencies {
 
 // Navigation UI
     implementation("androidx.navigation:navigation-ui:2.9.7")
+
+    // Background task con WorkManager
+    implementation("androidx.work:work-runtime:2.9.1")
 }

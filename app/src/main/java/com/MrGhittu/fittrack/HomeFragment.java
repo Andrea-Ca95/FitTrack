@@ -1,17 +1,22 @@
 package com.MrGhittu.fittrack;
 
 import android.os.Bundle;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
+import android.widget.ImageButton;
+import android.widget.Button;
+import android.widget.Toast;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
+
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.widget.ImageButton;
+
 
 import androidx.navigation.Navigation;
 import androidx.annotation.NonNull;
@@ -38,6 +43,11 @@ public class HomeFragment extends Fragment {
     private LinearLayout layoutNewsList;
     private ImageButton btnOpenInviteFriend;
     private MaterialCardView cardInviteFriend;
+
+    // Pulsanti promemoria allenamento
+    private Button btnEnableWorkoutReminder;
+    private Button btnDisableWorkoutReminder;
+    private Button btnTestWorkoutReminder;
 
     // Premio amicizia in Home
     private MaterialCardView cardFriendReward;
@@ -66,7 +76,11 @@ public class HomeFragment extends Fragment {
         // Carico dati Home
         loadHomeData();
 
+        // Gestisco click card invito
         setupInviteCardClick(view);
+
+        // Gestisco i pulsanti del promemoria allenamento
+        setupWorkoutReminderButtons();
 
         return view;
     }
@@ -83,19 +97,41 @@ public class HomeFragment extends Fragment {
         });
     }
 
-    // Collego componenti XML
+    // Collego tutti i componenti XML della Home
     private void initViews(View view) {
+
+        // Testo di benvenuto con nome utente e obiettivo
         tvHomeWelcome = view.findViewById(R.id.tvHomeWelcome);
+
+        // Numero totale degli allenamenti completati
         tvTotalCompletedWorkouts = view.findViewById(R.id.tvTotalCompletedWorkouts);
 
+        // Testo mostrato quando non ci sono news nella bacheca
         tvNewsEmpty = view.findViewById(R.id.tvNewsEmpty);
+
+        // Contenitore verticale dove vengono aggiunte le news della bacheca
         layoutNewsList = view.findViewById(R.id.layoutNewsList);
 
+        // Card mostrata quando l'utente ha ottenuto il premio Amicizia
         cardFriendReward = view.findViewById(R.id.cardFriendReward);
+
+        // Messaggio descrittivo del premio Amicizia ottenuto
         tvFriendRewardMessage = view.findViewById(R.id.tvFriendRewardMessage);
 
+        // Card della Home che apre la schermata Invita un amico
         cardInviteFriend = view.findViewById(R.id.cardInviteFriend);
+
+        // Pulsante con icona omino + per aprire la schermata Invita un amico
         btnOpenInviteFriend = view.findViewById(R.id.btnOpenInviteFriend);
+
+        // Pulsante che attiva il promemoria giornaliero tramite WorkManager
+        btnEnableWorkoutReminder = view.findViewById(R.id.btnEnableWorkoutReminder);
+
+        // Pulsante che disattiva il promemoria giornaliero programmato
+        btnDisableWorkoutReminder = view.findViewById(R.id.btnDisableWorkoutReminder);
+
+        // Pulsante che programma una notifica di test dopo 15 secondi
+        btnTestWorkoutReminder = view.findViewById(R.id.btnTestWorkoutReminder);
     }
 
     // Inizializzo Firebase Auth e Firestore
@@ -295,5 +331,42 @@ public class HomeFragment extends Fragment {
     // Conversione dp in pixel
     private int dp(int value) {
         return (int) (value * requireContext().getResources().getDisplayMetrics().density);
+    }
+
+    // Gestisco i pulsanti del promemoria allenamento
+    private void setupWorkoutReminderButtons() {
+
+        // Attiva il promemoria giornaliero tramite WorkManager
+        btnEnableWorkoutReminder.setOnClickListener(v -> {
+            WorkoutReminderScheduler.scheduleDailyReminder(requireContext());
+
+            Toast.makeText(
+                    requireContext(),
+                    "Promemoria intelligente attivato",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+
+        // Disattiva il promemoria giornaliero programmato
+        btnDisableWorkoutReminder.setOnClickListener(v -> {
+            WorkoutReminderScheduler.cancelDailyReminder(requireContext());
+
+            Toast.makeText(
+                    requireContext(),
+                    "Promemoria intelligente disattivato",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+
+        // Programma un controllo di test dopo 15 secondi
+        btnTestWorkoutReminder.setOnClickListener(v -> {
+            WorkoutReminderScheduler.scheduleTestReminder(requireContext());
+
+            Toast.makeText(
+                    requireContext(),
+                    "Controllo obiettivo programmato tra 15 secondi",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
     }
 }
