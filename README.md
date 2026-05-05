@@ -1,6 +1,6 @@
 # FitTrack
 
-FitTrack è un'app Android sviluppata in Java per la gestione di allenamenti, timer Tabata, profilo fitness, storico attività, calendario, nutrizione, premi e promemoria intelligenti.
+FitTrack è un'app Android sviluppata in Java per la gestione di allenamenti, timer Tabata, profilo fitness, storico attività, calendario, nutrizione, premi, inviti e promemoria intelligenti.
 
 L'app nasce come progetto per il corso di Programmazione Mobile e integra Firebase per autenticazione e salvataggio dati, Navigation Component per la navigazione tra schermate, toolbar dinamica, Fragment multipli e WorkManager per attività in background.
 
@@ -17,13 +17,18 @@ L'app nasce come progetto per il corso di Programmazione Mobile e integra Fireba
 - [Promemoria intelligente con WorkManager](#promemoria-intelligente-con-workmanager)
 - [Sistema premi e icone profilo](#sistema-premi-e-icone-profilo)
 - [Sistema inviti](#sistema-inviti)
+- [Schermata iniziale e icona app](#schermata-iniziale-e-icona-app)
 - [Timer Tabata](#timer-tabata)
 - [Storico e calendario allenamenti](#storico-e-calendario-allenamenti)
 - [Nutrizione](#nutrizione)
+- [Requisiti del progetto coperti](#requisiti-del-progetto-coperti)
 - [Come eseguire il progetto](#come-eseguire-il-progetto)
 - [Permessi richiesti](#permessi-richiesti)
 - [Struttura Firestore](#struttura-firestore)
+- [Esempio bacheca Firestore](#esempio-bacheca-firestore)
 - [Possibili sviluppi futuri](#possibili-sviluppi-futuri)
+- [Crediti icone](#crediti-icone)
+- [Stato del progetto](#stato-del-progetto)
 - [Autore](#autore)
 
 ---
@@ -235,9 +240,12 @@ La funzione di upload file è stata esclusa per evitare l'uso di Firebase Storag
 - Fragment
 - Toolbar
 - Bottom Navigation
-- Recycler / layout dinamici tramite codice Java
 - Notifiche Android
-- Shared UI con MaterialCardView
+- MaterialCardView
+- Layout XML personalizzati
+- Gestione dinamica di componenti tramite codice Java
+
+Nota tecnica: DataBinding + ViewModel non è stato integrato nella versione stabile finale per evitare un refactor rischioso del package del progetto. La versione consegnabile privilegia stabilità, completezza funzionale e demo funzionante.
 
 ---
 
@@ -251,7 +259,8 @@ L'app è strutturata con:
 - Firestore per la persistenza dei dati;
 - WorkManager per i task in background;
 - toolbar dinamica con icona profilo modificabile;
-- bottom navigation per le sezioni principali.
+- bottom navigation per le sezioni principali;
+- schermate secondarie raggiungibili tramite navigation graph.
 
 ---
 
@@ -278,9 +287,9 @@ Le principali schermate dell'app sono:
 
 ## Firebase
 
-L'app utilizza Firebase per:
+L'app utilizza Firebase per autenticazione e salvataggio dati.
 
-### Authentication
+### Firebase Authentication
 
 Gestisce:
 
@@ -307,16 +316,385 @@ Gestisce:
 
 ## Promemoria intelligente con WorkManager
 
-L'app implementa un background task tramite WorkManager.
+FitTrack utilizza WorkManager per gestire un controllo in background legato all'obiettivo settimanale dell'utente.
 
-Il promemoria non invia una notifica generica, ma controlla i dati dell'utente su Firebase.
+A differenza di una notifica generica, il Worker legge i dati salvati su Firebase e controlla:
 
-Il Worker verifica:
+- obiettivo di allenamenti settimanali impostato nel profilo;
+- allenamenti completati nella settimana corrente;
+- numero di allenamenti mancanti.
 
-1. obiettivo allenamenti settimanali;
-2. allenamenti completati nella settimana corrente;
-3. numero di allenamenti mancanti.
+Se l'utente ha già raggiunto l'obiettivo settimanale, non viene inviata nessuna notifica.
 
-Se l'obiettivo settimanale è già stato raggiunto, non viene inviata nessuna notifica.
+Se invece l'utente è indietro, viene mostrata una notifica personalizzata.
 
-Se l'utente è indietro, viene mostrata una notifica personalizzata.
+Esempio:
+
+```text
+Ti mancano 2 allenamenti
+Hai completato 1 allenamento su 3. Continua per raggiungere il tuo obiettivo settimanale.
+```
+
+Nella Home sono presenti tre azioni:
+
+- attivazione del controllo giornaliero;
+- disattivazione del controllo giornaliero;
+- test immediato del controllo dopo 15 secondi.
+
+Questa funzione dimostra l'utilizzo di un task in background e integra una funzionalità extra tramite notifiche Android.
+
+---
+
+## Sistema premi e icone profilo
+
+FitTrack include un sistema di premi ottenibili in base alle azioni dell'utente.
+
+I premi vengono salvati su Firestore e possono essere visualizzati nella sezione `Premi ottenuti` del profilo.
+
+Premi attualmente presenti:
+
+### Costanza settimanale
+
+Viene assegnato quando l'utente raggiunge il proprio obiettivo di allenamenti settimanali.
+
+### Amico invitato
+
+Viene assegnato quando un nuovo utente usa il codice invito dell'utente invitante.
+
+I premi possono essere usati come icone profilo selezionabili.
+
+Icone disponibili:
+
+- icona predefinita;
+- manubrio;
+- Costanza settimanale;
+- Amicizia.
+
+L'icona profilo selezionata viene salvata su Firestore e viene mostrata anche nella toolbar.
+
+---
+
+## Sistema inviti
+
+Ogni utente ha un codice invito personale.
+
+La schermata `Invita un amico` permette di:
+
+- visualizzare il codice invito;
+- visualizzare il link invito;
+- copiare il link;
+- condividere il link;
+- vedere lo stato del premio Amicizia.
+
+Durante il completamento del profilo, un nuovo utente può inserire un codice invito opzionale.
+
+Se il codice è valido:
+
+- l'utente invitato salva il riferimento all'utente invitante;
+- viene registrato l'invito nella sotto-collezione dell'invitante;
+- viene incrementato il contatore di utilizzi del codice;
+- l'invitante riceve il premio `Amico invitato`.
+
+Sono presenti controlli per evitare:
+
+- uso di codici inesistenti;
+- auto-invito;
+- uso multiplo di codici da parte dello stesso utente.
+
+---
+
+## Schermata iniziale e icona app
+
+La schermata iniziale dell'app presenta:
+
+- logo FitTrack;
+- animazione del logo dall'alto verso il centro;
+- pulsante `Accedi`;
+- pulsante `Registrati`;
+- sfondo bianco;
+- icona launcher personalizzata.
+
+L'animazione iniziale migliora la presentazione dell'app e rende più riconoscibile l'identità visiva del progetto.
+
+---
+
+## Timer Tabata
+
+Il timer è pensato per allenamenti a intervalli.
+
+Valori configurabili:
+
+- serie: da 1 a 100;
+- lavoro: da 10 secondi a 15 minuti;
+- riposo: da 0 a 10 minuti;
+- set: da 2 a 10;
+- recupero tra set: da 0 a 10 minuti.
+
+La progressione dei tempi avviene con step diversi:
+
+- 5 secondi fino a 1 minuto;
+- 10 secondi fino a 2 minuti;
+- 30 secondi oltre i 2 minuti.
+
+Alla fine dell'allenamento, i dati vengono salvati nello storico dell'utente.
+
+---
+
+## Storico e calendario allenamenti
+
+Quando un allenamento viene completato:
+
+- viene salvato su Firestore;
+- viene aggiornato lo storico;
+- viene mostrato nel calendario con una X verde;
+- può contribuire al raggiungimento dell'obiettivo settimanale;
+- può sbloccare il premio Costanza settimanale.
+
+Il calendario permette anche di aggiungere attività manuali, segnate con una X blu.
+
+Le attività manuali possono essere rimosse senza conferma, mentre gli allenamenti registrati dall'app devono essere rimossi dallo storico.
+
+---
+
+## Nutrizione
+
+La sezione Nutrizione è strutturata per fornire suggerimenti alimentari indicativi.
+
+Contiene sezioni per:
+
+- colazioni;
+- pranzi;
+- spuntini;
+- cene;
+- macro;
+- consigli nutrizionali.
+
+La struttura è pensata per essere estesa in futuro con calcoli più dinamici basati sui dati del profilo.
+
+---
+
+## Requisiti del progetto coperti
+
+Il progetto implementa le principali specifiche richieste per l'esame di Programmazione Mobile:
+
+- autenticazione e registrazione;
+- integrazione con Firebase per il salvataggio dei dati;
+- utilizzo di Activity e Fragment;
+- layout personalizzati;
+- Navigation Component e Toolbar;
+- Background Task tramite WorkManager;
+- notifiche Android come funzionalità extra;
+- funzionalità aggiuntive legate al tema fitness.
+
+Nota: DataBinding + ViewModel non è stato integrato nella versione stabile finale per evitare un refactor rischioso del package del progetto.
+
+---
+
+## Come eseguire il progetto
+
+### Requisiti
+
+- Android Studio;
+- JDK compatibile con il progetto;
+- dispositivo Android o emulatore;
+- connessione internet;
+- progetto Firebase configurato;
+- file `google-services.json` inserito nel modulo `app`.
+
+### Passaggi
+
+1. Clonare il repository.
+2. Aprire il progetto con Android Studio.
+3. Controllare che il file `google-services.json` sia presente in:
+
+```text
+app/google-services.json
+```
+
+4. Sincronizzare Gradle.
+5. Collegare un dispositivo fisico o avviare un emulatore.
+6. Premere `Run`.
+
+---
+
+## Permessi richiesti
+
+L'app usa il permesso:
+
+```xml
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+```
+
+Il permesso serve per mostrare notifiche su Android 13 e versioni successive.
+
+---
+
+## Struttura Firestore
+
+Esempio semplificato della struttura dati:
+
+```text
+users
+ └── uidUtente
+     ├── uid
+     ├── email
+     ├── name
+     ├── goal
+     ├── sex
+     ├── age
+     ├── height
+     ├── weight
+     ├── activityLevel
+     ├── weeklyWorkoutGoal
+     ├── inviteCode
+     ├── invitedBy
+     ├── selectedProfileIcon
+     │
+     ├── completed_workouts
+     │   └── workoutId
+     │       ├── completedAt
+     │       ├── workoutName
+     │       ├── seriesCount
+     │       ├── workSeconds
+     │       ├── restSeconds
+     │       ├── setCount
+     │       ├── setRestSeconds
+     │       ├── preparationSeconds
+     │       └── totalSeconds
+     │
+     ├── badges
+     │   └── badgeId
+     │       ├── title
+     │       ├── description
+     │       ├── type
+     │       ├── iconName
+     │       ├── canBeProfileIcon
+     │       └── earnedAt
+     │
+     ├── invites
+     │   └── invitedUid
+     │       ├── invitedUid
+     │       ├── invitedEmail
+     │       ├── inviteCode
+     │       └── createdAt
+     │
+     ├── manual_activities
+     │   └── activityId
+     │       ├── dateKey
+     │       ├── activityName
+     │       └── createdAt
+     │
+     └── weight_history
+         └── workoutId
+             └── exercises
+```
+
+Codici invito:
+
+```text
+invite_codes
+ └── inviteCode
+     ├── ownerUid
+     ├── createdAt
+     └── usedCount
+```
+
+Bacheca news:
+
+```text
+app_news
+ └── newsId
+     ├── title
+     ├── message
+     ├── isActive
+     └── createdAt
+```
+
+---
+
+## Esempio bacheca Firestore
+
+Collezione:
+
+```text
+app_news
+```
+
+Documento:
+
+```text
+news_001
+```
+
+Campi:
+
+```text
+title: "Timer Tabata migliorato"
+message: "Sono stati aggiunti suoni, voce e storico allenamenti."
+isActive: true
+createdAt: 1760000000000
+```
+
+---
+
+## Possibili sviluppi futuri
+
+Possibili estensioni dell'app:
+
+- calcolo automatico calorie e macronutrienti;
+- piani nutrizionali personalizzati;
+- scelta dell'orario del promemoria;
+- notifiche più avanzate;
+- statistiche mensili;
+- grafici dei progressi;
+- sistema badge più ricco;
+- classifica tra amici;
+- deep link reale per il sistema inviti;
+- sincronizzazione più avanzata degli allenamenti;
+- esportazione dati utente;
+- miglioramento UI/UX;
+- maggiore separazione architetturale con ViewModel e DataBinding.
+
+---
+
+## Crediti icone
+
+Alcune icone utilizzate nel progetto derivano da risorse esterne.
+
+Logo principale:
+
+- Icona scaricata da Flaticon
+
+---
+
+## Stato del progetto
+
+Funzionalità principali implementate:
+
+- autenticazione e registrazione;
+- completamento profilo;
+- Firebase Firestore;
+- Activity e Fragment;
+- Navigation Component;
+- toolbar dinamica;
+- layout personalizzati;
+- WorkManager;
+- notifiche intelligenti;
+- sistema premi;
+- icone profilo selezionabili;
+- sistema inviti;
+- storico allenamenti;
+- storico pesi;
+- calendario allenamenti;
+- attività manuali;
+- nutrizione;
+- timer Tabata;
+- bacheca aggiornamenti da Firestore;
+- schermata iniziale con logo animato;
+- icona launcher personalizzata.
+
+---
+
+## Autore
+
+Progetto sviluppato da Andrea Arghittu.
