@@ -1,1 +1,9 @@
 /build
+
+# Firebase config
+google-services.json
+
+# Signing keys
+*.jks
+*.keystore
+*.key
