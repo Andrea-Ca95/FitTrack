@@ -216,7 +216,7 @@ public class HomeFragment extends Fragment {
                 });
     }
 
-    // Genero codice invito stabile
+    // Genero codice invito
     private String generateInviteCode(String uid) {
         long hash = Math.abs((long) uid.hashCode());
         return "FT" + String.format(Locale.getDefault(), "%06d", hash % 1000000);

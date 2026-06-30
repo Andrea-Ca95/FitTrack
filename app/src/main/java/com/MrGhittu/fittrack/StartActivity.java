@@ -42,7 +42,7 @@ public class StartActivity extends AppCompatActivity {
         });
     }
 
-    // Gestisco le animazioni iniziali di logo e bottoni
+    // Gestisce le animazioni iniziali di logo e bottoni
     private void startIntroAnimations() {
 
         // Animazione logo dall'alto verso il centro
