@@ -1,8 +1,8 @@
 # FitTrack
 
-FitTrack è un'app Android sviluppata in Java per la gestione di allenamenti, timer Tabata, profilo fitness, storico attività, calendario, nutrizione, premi, inviti e promemoria intelligenti.
+FitTrack è un'app Android sviluppata in Java per la gestione di allenamenti, timer Tabata, profilo fitness, storico attività, calendario, nutrizione, premi, inviti, promemoria intelligenti e coaching adattivo.
 
-L'app nasce come progetto per il corso di Programmazione Mobile e integra Firebase per autenticazione e salvataggio dati, Navigation Component per la navigazione tra schermate, toolbar dinamica, Fragment multipli e WorkManager per attività in background.
+L'app nasce come progetto per il corso di Programmazione Mobile e integra Firebase per autenticazione e salvataggio dati, login con Google, Navigation Component per la navigazione tra schermate, toolbar dinamica, Fragment multipli, WorkManager per attività in background e un algoritmo rule-based per suggerire l'allenamento più adatto.
 
 ---
 
@@ -15,6 +15,7 @@ L'app nasce come progetto per il corso di Programmazione Mobile e integra Fireba
 - [Struttura dell'app](#struttura-dellapp)
 - [Firebase](#firebase)
 - [Promemoria intelligente con WorkManager](#promemoria-intelligente-con-workmanager)
+- [Coaching intelligente](#coaching-intelligente)
 - [Sistema premi e icone profilo](#sistema-premi-e-icone-profilo)
 - [Sistema inviti](#sistema-inviti)
 - [Schermata iniziale e icona app](#schermata-iniziale-e-icona-app)
@@ -45,11 +46,12 @@ FitTrack è un'app fitness pensata per aiutare l'utente a:
 - monitorare lo storico e il calendario;
 - controllare il progresso settimanale;
 - ricevere promemoria intelligenti;
+- ricevere un consiglio adattivo sull'allenamento più adatto alla giornata;
 - ottenere premi e usarli come icone profilo;
 - invitare amici tramite codice invito;
 - consultare consigli nutrizionali.
 
-L'app utilizza Firebase Authentication per login e registrazione, Cloud Firestore per il salvataggio dei dati e WorkManager per la gestione di task in background.
+L'app utilizza Firebase Authentication per login, registrazione e accesso con Google, Cloud Firestore per il salvataggio dei dati e WorkManager per la gestione di task in background.
 
 ---
 
@@ -60,10 +62,18 @@ L'app utilizza Firebase Authentication per login e registrazione, Cloud Firestor
 L'app permette all'utente di:
 
 - registrarsi con email e password;
-- effettuare il login;
+- effettuare il login con email e password;
+- accedere o registrarsi tramite account Google;
 - completare il proprio profilo dopo la registrazione;
 - fare logout;
 - mantenere i dati associati al proprio account Firebase.
+
+Dopo l'autenticazione, il flusso utente viene gestito da `UserFlowManager`:
+
+- se il profilo Firestore è già completo, l'utente viene indirizzato alla `MainActivity`;
+- se il profilo non è ancora completo, l'utente viene indirizzato alla `CompleteProfileActivity`.
+
+Nel caso del login con Google, Firebase crea automaticamente l'account se non esiste già oppure autentica l'utente se l'account è già presente.
 
 Durante il completamento del profilo l'utente può inserire:
 
@@ -112,10 +122,43 @@ La Home mostra:
 - messaggio di benvenuto;
 - obiettivo corrente;
 - totale allenamenti completati;
+- card `Consiglio` con suggerimento adattivo sull'allenamento;
 - promemoria obiettivo settimanale;
 - accesso alla schermata `Invita un amico`;
 - bacheca aggiornamenti letta da Firestore;
 - eventuale banner premio ottenuto.
+
+---
+
+### Coaching intelligente
+
+La Home include una card `Consiglio` che mostra un suggerimento generato da un algoritmo adattivo rule-based.
+
+L'algoritmo considera:
+
+- obiettivo settimanale dell'utente;
+- allenamenti completati nella settimana corrente;
+- attività manuali inserite nel calendario;
+- giorni di inattività;
+- giorni consecutivi di allenamento;
+- giorni rimanenti alla fine della settimana.
+
+Il risultato viene mostrato con:
+
+- titolo del consiglio;
+- messaggio descrittivo;
+- punteggio da 0 a 10;
+- indicazione sintetica del range;
+- icona informativa `i` che spiega criteri e range del punteggio.
+
+Range del punteggio:
+
+- 0-2: recupero o situazione tranquilla;
+- 3-5: allenamento leggero o standard;
+- 6-7: allenamento consigliato;
+- 8-10: priorità alta, allenamento completo consigliato.
+
+Questa funzione rende la Home più dinamica, perché il consiglio non è statico ma viene generato usando dati reali salvati su Firestore.
 
 ---
 
@@ -233,6 +276,8 @@ La funzione di upload file è stata esclusa per evitare l'uso di Firebase Storag
 - Android Studio
 - Java
 - Firebase Authentication
+- Google Sign-In
+- Google Play Services Auth
 - Cloud Firestore
 - WorkManager
 - Navigation Component
@@ -244,6 +289,7 @@ La funzione di upload file è stata esclusa per evitare l'uso di Firebase Storag
 - MaterialCardView
 - Layout XML personalizzati
 - Gestione dinamica di componenti tramite codice Java
+- Algoritmo adattivo rule-based per coaching intelligente
 
 Nota tecnica: DataBinding + ViewModel non è stato integrato nella versione stabile finale per evitare un refactor rischioso del package del progetto. La versione consegnabile privilegia stabilità, completezza funzionale e demo funzionante.
 
@@ -260,7 +306,8 @@ L'app è strutturata con:
 - WorkManager per i task in background;
 - toolbar dinamica con icona profilo modificabile;
 - bottom navigation per le sezioni principali;
-- schermate secondarie raggiungibili tramite navigation graph.
+- schermate secondarie raggiungibili tramite navigation graph;
+- classi dedicate per separare la logica dell'algoritmo di coaching dalla UI.
 
 ---
 
@@ -282,6 +329,8 @@ Le principali schermate dell'app sono:
 - `CompletedWorkoutsFragment`
 - `TrainingCalendarFragment`
 - `InviteFriendFragment`
+- `SmartCoachingEngine`
+- `CoachingRecommendation`
 
 ---
 
@@ -293,8 +342,9 @@ L'app utilizza Firebase per autenticazione e salvataggio dati.
 
 Gestisce:
 
-- registrazione;
-- login;
+- registrazione con email e password;
+- login con email e password;
+- accesso e registrazione tramite Google;
 - recupero utente autenticato;
 - logout.
 
@@ -310,7 +360,8 @@ Gestisce:
 - premi ottenuti;
 - codici invito;
 - bacheca news;
-- icona profilo selezionata.
+- icona profilo selezionata;
+- dati usati dall'algoritmo di coaching intelligente.
 
 ---
 
@@ -342,6 +393,48 @@ Nella Home sono presenti tre azioni:
 - test immediato del controllo dopo 15 secondi.
 
 Questa funzione dimostra l'utilizzo di un task in background e integra una funzionalità extra tramite notifiche Android.
+
+---
+
+## Coaching intelligente
+
+FitTrack include un algoritmo adattivo di coaching che genera un consiglio personalizzato nella Home.
+
+L'algoritmo è stato implementato tramite due classi dedicate:
+
+- `SmartCoachingEngine`: contiene la logica decisionale;
+- `CoachingRecommendation`: rappresenta il risultato prodotto dall'algoritmo.
+
+Il flusso logico è:
+
+1. legge da Firestore l'obiettivo settimanale dell'utente;
+2. conta gli allenamenti completati nella settimana corrente;
+3. conta le attività manuali inserite nel calendario;
+4. calcola i giorni passati dall'ultimo allenamento;
+5. calcola eventuali giorni consecutivi di allenamento;
+6. valuta quanti giorni mancano alla fine della settimana;
+7. genera un punteggio normalizzato da 0 a 10;
+8. mostra nella Home un consiglio coerente con il range ottenuto.
+
+Il punteggio viene interpretato così:
+
+- 0-2: recupero o situazione tranquilla;
+- 3-5: allenamento leggero o standard;
+- 6-7: allenamento consigliato;
+- 8-10: priorità alta, allenamento completo consigliato.
+
+Esempi di consigli generati:
+
+- `Recupero attivo consigliato`;
+- `Obiettivo raggiunto`;
+- `Allenamento leggero di ripresa`;
+- `Allenamento consigliato`;
+- `Allenamento completo consigliato`;
+- `Mantieni la costanza`.
+
+La card include anche una `i` informativa che spiega all'utente in base a quali dati viene calcolato il punteggio.
+
+Questa funzionalità non usa machine learning, ma un algoritmo rule-based. È quindi una logica intelligente e adattiva, perché analizza dati reali dell'utente e restituisce un suggerimento diverso in base alla situazione.
 
 ---
 
@@ -484,6 +577,8 @@ Il progetto implementa le principali specifiche richieste per l'esame di Program
 - Navigation Component e Toolbar;
 - Background Task tramite WorkManager;
 - notifiche Android come funzionalità extra;
+- autenticazione tramite Google;
+- algoritmo adattivo di coaching;
 - funzionalità aggiuntive legate al tema fitness.
 
 Nota: DataBinding + ViewModel non è stato integrato nella versione stabile finale per evitare un refactor rischioso del package del progetto.
@@ -651,6 +746,7 @@ Possibili estensioni dell'app:
 - classifica tra amici;
 - deep link reale per il sistema inviti;
 - sincronizzazione più avanzata degli allenamenti;
+- evoluzione dell'algoritmo di coaching con suggerimenti basati anche su progressione dei carichi, recupero percepito e storico mensile;
 - esportazione dati utente;
 - miglioramento UI/UX;
 - maggiore separazione architetturale con ViewModel e DataBinding.
@@ -672,6 +768,7 @@ Logo principale:
 Funzionalità principali implementate:
 
 - autenticazione e registrazione;
+- login e registrazione con Google;
 - completamento profilo;
 - Firebase Firestore;
 - Activity e Fragment;
@@ -680,6 +777,8 @@ Funzionalità principali implementate:
 - layout personalizzati;
 - WorkManager;
 - notifiche intelligenti;
+- algoritmo adattivo di coaching;
+- card Consiglio nella Home;
 - sistema premi;
 - icone profilo selezionabili;
 - sistema inviti;
