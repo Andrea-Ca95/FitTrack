@@ -120,6 +120,84 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Card coaching intelligente -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSmartCoaching"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp">
+
+            <!-- Contenuto della card coaching intelligente -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <!-- Titolo fisso della sezione -->
+                <TextView
+                    android:id="@+id/tvSmartCoachSectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Consiglio"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- Titolo del consiglio generato dall'algoritmo -->
+                <TextView
+                    android:id="@+id/tvSmartCoachTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Allenamento"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <!-- Messaggio descrittivo generato dall'algoritmo -->
+                <TextView
+                    android:id="@+id/tvSmartCoachMessage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="FitTrack sta controllando il tuo storico per suggerirti cosa fare oggi."
+                    android:textSize="15sp" />
+
+                <!-- Riga punteggio con info laterale -->
+                <LinearLayout
+                    android:id="@+id/layoutSmartCoachScoreRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Punteggio calcolato dall'algoritmo -->
+                    <TextView
+                        android:id="@+id/tvSmartCoachScore"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Punteggio: --/10"
+                        android:textSize="13sp"
+                        android:textStyle="italic" />
+
+                    <!-- Info laterale sul significato del punteggio -->
+                    <TextView
+                        android:id="@+id/tvSmartCoachInfo"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:gravity="center"
+                        android:text="i"
+                        android:textSize="20sp"
+                        android:textStyle="italic|bold" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Card promemoria allenamento -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardWorkoutReminder"

@@ -21,6 +21,7 @@ import android.content.Intent;
 import androidx.navigation.Navigation;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.firebase.auth.FirebaseAuth;
@@ -29,6 +30,15 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
+import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.DocumentSnapshot;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -43,6 +53,13 @@ public class HomeFragment extends Fragment {
     private LinearLayout layoutNewsList;
     private ImageButton btnOpenInviteFriend;
     private MaterialCardView cardInviteFriend;
+
+    // Componenti grafici della card coaching intelligente
+    private MaterialCardView cardSmartCoaching;
+    private TextView tvSmartCoachTitle;
+    private TextView tvSmartCoachMessage;
+    private TextView tvSmartCoachScore;
+    private TextView tvSmartCoachInfo;
 
     // Pulsanti promemoria allenamento
     private Button btnEnableWorkoutReminder;
@@ -106,6 +123,24 @@ public class HomeFragment extends Fragment {
         // Numero totale degli allenamenti completati
         tvTotalCompletedWorkouts = view.findViewById(R.id.tvTotalCompletedWorkouts);
 
+        // Card che mostra il consiglio generato dall'algoritmo adattivo
+        cardSmartCoaching = view.findViewById(R.id.cardSmartCoaching);
+
+        // Titolo del consiglio intelligente
+        tvSmartCoachTitle = view.findViewById(R.id.tvSmartCoachTitle);
+
+        // Messaggio descrittivo del consiglio intelligente
+        tvSmartCoachMessage = view.findViewById(R.id.tvSmartCoachMessage);
+
+        // Punteggio tecnico calcolato dall'algoritmo
+        tvSmartCoachScore = view.findViewById(R.id.tvSmartCoachScore);
+
+        // Icona testuale "i" che spiega il significato del punteggio
+        tvSmartCoachInfo = view.findViewById(R.id.tvSmartCoachInfo);
+
+        // Mostro una spiegazione quando l'utente tocca la "i"
+        tvSmartCoachInfo.setOnClickListener(v -> showSmartCoachScoreInfo());
+
         // Testo mostrato quando non ci sono news nella bacheca
         tvNewsEmpty = view.findViewById(R.id.tvNewsEmpty);
 
@@ -149,9 +184,19 @@ public class HomeFragment extends Fragment {
             return;
         }
 
+        // Carico nome utente e obiettivo nella Home
         loadUserInfo(currentUser);
+
+        // Carico il numero totale di allenamenti completati
         loadTotalCompletedWorkouts(currentUser);
+
+        // Controllo se mostrare il banner del premio amicizia
         loadFriendRewardBanner(currentUser);
+
+        // Carico il consiglio intelligente basato su storico, obiettivo e costanza
+        loadSmartCoachingRecommendation(currentUser);
+
+        // Carico la bacheca aggiornamenti
         loadNewsBoard();
     }
 
@@ -368,5 +413,466 @@ public class HomeFragment extends Fragment {
                     Toast.LENGTH_SHORT
             ).show();
         });
+    }
+
+    // Carico i dati necessari per generare il consiglio intelligente
+    private void loadSmartCoachingRecommendation(FirebaseUser currentUser) {
+
+        // Mostro un testo temporaneo mentre Firebase carica i dati
+        tvSmartCoachTitle.setText("Analisi in corso...");
+        tvSmartCoachMessage.setText("FitTrack sta controllando il tuo storico per suggerirti cosa fare oggi.");
+        tvSmartCoachScore.setText("Punteggio algoritmo: --");
+
+        // Leggo il profilo utente per recuperare l'obiettivo settimanale
+        db.collection("users")
+                .document(currentUser.getUid())
+                .get()
+                .addOnSuccessListener(userSnapshot -> {
+
+                    // Recupero l'obiettivo settimanale salvato nel profilo
+                    int weeklyGoal = getIntValue(userSnapshot, "weeklyWorkoutGoal", 3);
+
+                    // Dopo aver letto il profilo, carico gli allenamenti completati
+                    loadTrainingDataForSmartCoach(currentUser, weeklyGoal);
+                })
+                .addOnFailureListener(e -> {
+
+                    // Se il profilo non viene letto, uso un obiettivo standard
+                    loadTrainingDataForSmartCoach(currentUser, 3);
+                });
+    }
+
+    // Carico gli allenamenti completati dall'app
+    private void loadTrainingDataForSmartCoach(FirebaseUser currentUser, int weeklyGoal) {
+
+        // Calcolo l'inizio della settimana corrente
+        long weekStartMillis = getCurrentWeekStartMillis();
+
+        // Calcolo la fine della settimana corrente
+        long weekEndMillis = weekStartMillis + TimeUnit.DAYS.toMillis(7);
+
+        // Leggo gli allenamenti completati dell'utente
+        db.collection("users")
+                .document(currentUser.getUid())
+                .collection("completed_workouts")
+                .get()
+                .addOnSuccessListener(workoutSnapshots -> {
+
+                    // Numero di allenamenti completati nella settimana corrente
+                    int workoutsThisWeek = 0;
+
+                    // Data dell'ultimo allenamento trovato
+                    long lastTrainingMillis = -1;
+
+                    // Giorni in cui l'utente si è allenato, usati per calcolare la costanza
+                    Set<String> trainingDays = new HashSet<>();
+
+                    // Analizzo ogni allenamento completato salvato su Firestore
+                    for (QueryDocumentSnapshot document : workoutSnapshots) {
+
+                        // Recupero la data dell'allenamento
+                        long workoutMillis = getDocumentDateMillis(document);
+
+                        // Se la data non è valida, ignoro questo documento
+                        if (workoutMillis <= 0) {
+                            continue;
+                        }
+
+                        // Aggiorno l'ultimo allenamento se questo documento è più recente
+                        if (workoutMillis > lastTrainingMillis) {
+                            lastTrainingMillis = workoutMillis;
+                        }
+
+                        // Salvo il giorno dell'allenamento per il calcolo dei giorni consecutivi
+                        trainingDays.add(getDayKey(workoutMillis));
+
+                        // Conto solo gli allenamenti che appartengono alla settimana corrente
+                        if (workoutMillis >= weekStartMillis && workoutMillis < weekEndMillis) {
+                            workoutsThisWeek++;
+                        }
+                    }
+
+                    // Dopo gli allenamenti completati, carico anche le attività manuali del calendario
+                    loadManualActivitiesForSmartCoach(
+                            currentUser,
+                            weeklyGoal,
+                            workoutsThisWeek,
+                            lastTrainingMillis,
+                            trainingDays,
+                            weekStartMillis,
+                            weekEndMillis
+                    );
+                })
+                .addOnFailureListener(e -> {
+
+                    // Se la lettura degli allenamenti fallisce, provo comunque con le attività manuali
+                    loadManualActivitiesForSmartCoach(
+                            currentUser,
+                            weeklyGoal,
+                            0,
+                            -1,
+                            new HashSet<>(),
+                            weekStartMillis,
+                            weekEndMillis
+                    );
+                });
+    }
+
+    // Carico le attività manuali del calendario
+    private void loadManualActivitiesForSmartCoach(
+            FirebaseUser currentUser,
+            int weeklyGoal,
+            int workoutsThisWeek,
+            long lastTrainingMillis,
+            Set<String> trainingDays,
+            long weekStartMillis,
+            long weekEndMillis
+    ) {
+
+        // Uso un array per poter aggiornare il valore dentro la lambda
+        final long[] latestTrainingMillis = {lastTrainingMillis};
+
+        // Leggo le attività manuali salvate dall'utente
+        db.collection("users")
+                .document(currentUser.getUid())
+                .collection("manual_activities")
+                .get()
+                .addOnSuccessListener(activitySnapshots -> {
+
+                    // Numero di attività manuali completate nella settimana corrente
+                    int manualActivitiesThisWeek = 0;
+
+                    // Analizzo ogni attività manuale salvata su Firestore
+                    for (QueryDocumentSnapshot document : activitySnapshots) {
+
+                        // Recupero la data dell'attività manuale
+                        long activityMillis = getDocumentDateMillis(document);
+
+                        // Se la data non è valida, ignoro questo documento
+                        if (activityMillis <= 0) {
+                            continue;
+                        }
+
+                        // Aggiorno l'ultimo allenamento se questa attività è più recente
+                        if (activityMillis > latestTrainingMillis[0]) {
+                            latestTrainingMillis[0] = activityMillis;
+                        }
+
+                        // Salvo il giorno dell'attività per il calcolo dei giorni consecutivi
+                        trainingDays.add(getDayKey(activityMillis));
+
+                        // Conto solo le attività manuali della settimana corrente
+                        if (activityMillis >= weekStartMillis && activityMillis < weekEndMillis) {
+                            manualActivitiesThisWeek++;
+                        }
+                    }
+
+                    // Genero il consiglio finale usando allenamenti app e attività manuali
+                    buildAndShowSmartCoachResult(
+                            weeklyGoal,
+                            workoutsThisWeek,
+                            manualActivitiesThisWeek,
+                            latestTrainingMillis[0],
+                            trainingDays
+                    );
+                })
+                .addOnFailureListener(e -> {
+
+                    // Se fallisce la lettura delle attività manuali, uso solo gli allenamenti app
+                    buildAndShowSmartCoachResult(
+                            weeklyGoal,
+                            workoutsThisWeek,
+                            0,
+                            latestTrainingMillis[0],
+                            trainingDays
+                    );
+                });
+    }
+
+    // Genero il risultato dell'algoritmo e lo mostro nella Home
+    private void buildAndShowSmartCoachResult(
+            int weeklyGoal,
+            int workoutsThisWeek,
+            int manualActivitiesThisWeek,
+            long lastTrainingMillis,
+            Set<String> trainingDays
+    ) {
+
+        // Calcolo da quanti giorni l'utente non si allena
+        int daysSinceLastTraining = getDaysSinceLastTraining(lastTrainingMillis);
+
+        // Calcolo i giorni consecutivi recenti di attività
+        int consecutiveTrainingDays = getRecentConsecutiveTrainingDays(trainingDays);
+
+        // Calcolo quanti giorni mancano alla fine della settimana
+        int daysLeftInWeek = getDaysLeftInWeek();
+
+        // Chiamo il motore dell'algoritmo adattivo
+        CoachingRecommendation recommendation = SmartCoachingEngine.generateRecommendation(
+                weeklyGoal,
+                workoutsThisWeek,
+                manualActivitiesThisWeek,
+                daysSinceLastTraining,
+                consecutiveTrainingDays,
+                daysLeftInWeek
+        );
+
+        // Mostro il titolo generato dall'algoritmo
+        tvSmartCoachTitle.setText(recommendation.getTitle());
+
+        // Mostro il messaggio generato dall'algoritmo
+        tvSmartCoachMessage.setText(recommendation.getMessage());
+
+        // Mostro il punteggio su scala 0-10 con una descrizione sintetica del range
+        tvSmartCoachScore.setText(
+                "Punteggio: " + recommendation.getScore() + "/10 · " + getScoreRangeLabel(recommendation.getScore())
+        );
+    }
+
+    // Restituisce una descrizione breve in base al punteggio calcolato
+    private String getScoreRangeLabel(int score) {
+
+        // Range basso: l'utente è in una situazione tranquilla
+        if (score <= 2) {
+            return "recupero";
+        }
+
+        // Range medio-basso: può bastare un allenamento leggero o standard
+        if (score <= 5) {
+            return "leggero";
+        }
+
+        // Range medio-alto: allenamento consigliato
+        if (score <= 7) {
+            return "consigliato";
+        }
+
+        // Range alto: priorità alta, meglio fare un allenamento completo
+        return "priorità alta";
+    }
+
+    // Recupera un valore intero da Firestore
+    private int getIntValue(DocumentSnapshot documentSnapshot, String fieldName, int defaultValue) {
+
+        // Recupero il valore del campo richiesto
+        Object value = documentSnapshot.get(fieldName);
+
+        // Se il valore è numerico, lo converto in intero
+        if (value instanceof Number) {
+            return ((Number) value).intValue();
+        }
+
+        // Se il campo non esiste o non è numerico, uso il valore predefinito
+        return defaultValue;
+    }
+
+    // Recupera la data di un documento Firestore in millisecondi
+    private long getDocumentDateMillis(DocumentSnapshot document) {
+
+        // Provo prima con il campo usato dagli allenamenti completati
+        Object value = document.get("completedAt");
+
+        // Se completedAt non esiste, provo con createdAt
+        if (value == null) {
+            value = document.get("createdAt");
+        }
+
+        // Se createdAt non esiste, provo con dateMillis
+        if (value == null) {
+            value = document.get("dateMillis");
+        }
+
+        // Se dateMillis non esiste, provo con date
+        if (value == null) {
+            value = document.get("date");
+        }
+
+        // Gestione date Firestore di tipo Timestamp
+        if (value instanceof Timestamp) {
+            return ((Timestamp) value).toDate().getTime();
+        }
+
+        // Gestione date Java di tipo Date
+        if (value instanceof Date) {
+            return ((Date) value).getTime();
+        }
+
+        // Gestione date salvate come numero in millisecondi
+        if (value instanceof Number) {
+            return ((Number) value).longValue();
+        }
+
+        // Gestione date salvate come stringa nel formato yyyy-MM-dd
+        if (value instanceof String) {
+            return parseDateStringToMillis((String) value);
+        }
+
+        // Se nessun formato è valido, restituisco -1
+        return -1;
+    }
+
+    // Converte una data testuale in millisecondi
+    private long parseDateStringToMillis(String dateString) {
+
+        try {
+            // Formato previsto per date semplici salvate come stringa
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+
+            // Converto la stringa in oggetto Date
+            Date parsedDate = formatter.parse(dateString);
+
+            // Se la conversione riesce, restituisco i millisecondi
+            if (parsedDate != null) {
+                return parsedDate.getTime();
+            }
+
+        } catch (Exception ignored) {
+            // Se la data non è valida, ignoro l'errore e restituisco -1
+        }
+
+        // Data non valida
+        return -1;
+    }
+
+    // Calcola l'inizio della settimana corrente, usando lunedì come primo giorno
+    private long getCurrentWeekStartMillis() {
+
+        // Creo un calendario impostato alla data attuale
+        Calendar calendar = Calendar.getInstance();
+
+        // Azzero ora, minuti, secondi e millisecondi
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+
+        // Recupero il giorno della settimana secondo il calendario Java
+        int dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK);
+
+        // Normalizzo il giorno: lunedì = 1, domenica = 7
+        int normalizedDay = dayOfWeek == Calendar.SUNDAY ? 7 : dayOfWeek - 1;
+
+        // Torno indietro fino al lunedì della settimana corrente
+        calendar.add(Calendar.DAY_OF_MONTH, -(normalizedDay - 1));
+
+        // Restituisco l'inizio della settimana in millisecondi
+        return calendar.getTimeInMillis();
+    }
+
+    // Calcola quanti giorni sono passati dall'ultimo allenamento
+    private int getDaysSinceLastTraining(long lastTrainingMillis) {
+
+        // Se non esiste uno storico valido, restituisco -1
+        if (lastTrainingMillis <= 0) {
+            return -1;
+        }
+
+        // Calcolo la differenza tra oggi e l'ultimo allenamento
+        long diffMillis = System.currentTimeMillis() - lastTrainingMillis;
+
+        // Converto la differenza da millisecondi a giorni
+        return (int) TimeUnit.MILLISECONDS.toDays(diffMillis);
+    }
+
+    // Calcola quanti giorni mancano alla fine della settimana
+    private int getDaysLeftInWeek() {
+
+        // Creo un calendario impostato alla data attuale
+        Calendar calendar = Calendar.getInstance();
+
+        // Recupero il giorno della settimana
+        int dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK);
+
+        // Normalizzo il giorno: lunedì = 1, domenica = 7
+        int normalizedDay = dayOfWeek == Calendar.SUNDAY ? 7 : dayOfWeek - 1;
+
+        // Restituisco quanti giorni mancano alla domenica
+        return 7 - normalizedDay;
+    }
+
+    // Calcola i giorni consecutivi recenti di attività
+    private int getRecentConsecutiveTrainingDays(Set<String> trainingDays) {
+
+        // Prima provo a contare una serie consecutiva fino a oggi
+        int todayStreak = countConsecutiveDaysFromOffset(trainingDays, 0);
+
+        // Se oggi non c'è attività, provo a contare una serie fino a ieri
+        if (todayStreak == 0) {
+            return countConsecutiveDaysFromOffset(trainingDays, 1);
+        }
+
+        // Restituisco la serie consecutiva trovata
+        return todayStreak;
+    }
+
+    // Conta i giorni consecutivi partendo da oggi o da ieri
+    private int countConsecutiveDaysFromOffset(Set<String> trainingDays, int startOffsetDays) {
+
+        // Creo un calendario impostato alla data attuale
+        Calendar calendar = Calendar.getInstance();
+
+        // Sposto il punto di partenza indietro di startOffsetDays giorni
+        calendar.add(Calendar.DAY_OF_MONTH, -startOffsetDays);
+
+        // Contatore dei giorni consecutivi
+        int consecutiveDays = 0;
+
+        // Controllo al massimo gli ultimi 7 giorni
+        for (int i = 0; i < 7; i++) {
+
+            // Creo la chiave del giorno corrente
+            String dayKey = getDayKey(calendar.getTimeInMillis());
+
+            // Se il giorno è presente nello storico, aumento la serie
+            if (trainingDays.contains(dayKey)) {
+                consecutiveDays++;
+
+                // Passo al giorno precedente
+                calendar.add(Calendar.DAY_OF_MONTH, -1);
+            } else {
+
+                // Appena manca un giorno, la serie consecutiva finisce
+                break;
+            }
+        }
+
+        // Restituisco il numero di giorni consecutivi trovati
+        return consecutiveDays;
+    }
+
+    // Genera una chiave testuale per confrontare i giorni senza considerare l'orario
+    private String getDayKey(long millis) {
+
+        // Creo un calendario usando i millisecondi ricevuti
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(millis);
+
+        // Uso anno e giorno dell'anno per identificare il giorno in modo semplice
+        return calendar.get(Calendar.YEAR) + "-" + calendar.get(Calendar.DAY_OF_YEAR);
+    }
+
+    // Mostra una spiegazione del punteggio del coaching intelligente
+    private void showSmartCoachScoreInfo() {
+
+        // Creo una finestra informativa semplice per spiegare il calcolo
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Come viene calcolato il punteggio")
+                .setMessage(
+                        "Il punteggio indica quanto FitTrack ti consiglia di allenarti oggi.\n\n" +
+                                "Viene calcolato considerando:\n" +
+                                "- obiettivo settimanale;\n" +
+                                "- allenamenti completati questa settimana;\n" +
+                                "- attività manuali inserite nel calendario;\n" +
+                                "- giorni di inattività;\n" +
+                                "- giorni consecutivi di allenamento;\n" +
+                                "- giorni rimasti nella settimana.\n\n" +
+                                "Range del punteggio:\n" +
+                                "0-2: recupero o situazione tranquilla;\n" +
+                                "3-5: allenamento leggero o standard;\n" +
+                                "6-7: allenamento consigliato;\n" +
+                                "8-10: priorità alta, meglio un allenamento completo.\n\n"
+                )
+                .setPositiveButton("OK", null)
+                .show();
     }
 }
