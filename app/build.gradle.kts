@@ -58,9 +58,12 @@ dependencies {
     // Navigation Fragment
     implementation("androidx.navigation:navigation-fragment:2.9.7")
 
-// Navigation UI
+    // Navigation UI
     implementation("androidx.navigation:navigation-ui:2.9.7")
 
     // Background task con WorkManager
     implementation("androidx.work:work-runtime:2.9.1")
+
+    // Login con account Google
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
 }

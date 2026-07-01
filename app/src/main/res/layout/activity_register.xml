@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,15 +11,17 @@
         android:id="@+id/etEmail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Email" />
+        android:hint="Email"
+        android:inputType="textEmailAddress" />
 
-    <!-- Riga password -->
+    <!-- Riga password con bottone mostra/nascondi -->
     <LinearLayout
         android:id="@+id/layoutPasswordRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:layout_marginTop="16dp">
 
         <!-- Campo password -->
         <EditText
@@ -40,11 +44,30 @@
             android:src="@drawable/ic_visibility_off" />
     </LinearLayout>
 
-    <!-- Bottone registrazione -->
+    <!-- Bottone registrazione classica con email e password -->
     <Button
         android:id="@+id/btnRegister"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Registrati" />
+        android:text="Registrati"
+        android:layout_marginTop="24dp" />
+
+    <!-- Separatore tra registrazione classica e Google -->
+    <TextView
+        android:id="@+id/tvOrRegister"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="oppure"
+        android:textSize="14sp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="16dp" />
+
+    <!-- Bottone registrazione con account Google -->
+    <Button
+        android:id="@+id/btnGoogleRegister"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Registrati con Google"
+        android:layout_marginTop="16dp" />
 
 </LinearLayout>
